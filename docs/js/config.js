@@ -8,8 +8,18 @@ window.CONFIG = {
 
   SITE_NAME: "Unveiled Memories: One Last Night",
 
+  INVITATION: {
+    heading: "Every ending holds a story worth remembering.",
+    paragraphs: [
+      "Setahun berjalan, banyak tawa, rapat yang molor, dan malam-malam panjang yang kita lewati bersama.",
+      "Kini kabinet Arkapranata sampai di penghujung. Malam ini kita kenakan topeng sekali lagi, lalu melepasnya satu per satu sambil mengenang semua yang pernah terjadi.",
+      "Dengan hormat, kami mengundang kamu ke malam terakhir kita."
+    ]
+  },
+
   EVENT: {
     name:         "Farewell Party HIMARIA 2026",
+    cabinet:      "Kabinet Arkapranata, UGM",
     dateText:     "Sabtu, 19 Desember 2026",
     startISO:     "2026-12-19T17:30:00+07:00",   // target countdown
     endISO:       "2026-12-19T22:00:00+07:00",   // sementara, untuk kalender

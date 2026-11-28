@@ -157,8 +157,61 @@
     });
   }
 
+  /* ── Isi teks section Opening & Invitation dari CONFIG ──── */
+  function muatKontenPembuka() {
+    var cfg = window.CONFIG;
+    if (!cfg) return;
+
+    var elJudul = document.getElementById('opening-judul');
+    var elSub   = document.getElementById('opening-sub');
+    var elMeta  = document.getElementById('opening-meta');
+
+    if (cfg.SITE_NAME) {
+      var bagian = cfg.SITE_NAME.split(':');
+      if (elJudul && bagian[0]) elJudul.textContent = bagian[0].trim();
+      if (elSub && bagian[1])   elSub.textContent   = bagian.slice(1).join(':').trim();
+    }
+
+    if (elMeta && cfg.EVENT) {
+      elMeta.textContent = '';
+      if (cfg.EVENT.name) {
+        var b1 = document.createElement('span');
+        b1.className = 'opening-meta-baris';
+        b1.textContent = cfg.EVENT.name;
+        elMeta.appendChild(b1);
+      }
+      if (cfg.EVENT.cabinet) {
+        var b2 = document.createElement('span');
+        b2.className = 'opening-meta-baris';
+        b2.textContent = cfg.EVENT.cabinet;
+        elMeta.appendChild(b2);
+      }
+    }
+
+    var inv = cfg.INVITATION;
+    if (inv) {
+      var elInvJudul = document.getElementById('invitation-judul');
+      var elInvSurat = document.getElementById('invitation-surat');
+      if (elInvJudul && inv.heading) {
+        elInvJudul.textContent = inv.heading;
+      }
+      if (elInvSurat && Array.isArray(inv.paragraphs) && inv.paragraphs.length) {
+        elInvSurat.textContent = '';
+        inv.paragraphs.forEach(function (teks, idx) {
+          var p = document.createElement('p');
+          var isAkhir = idx === inv.paragraphs.length - 1;
+          p.className = isAkhir ? 'invitation-penutup t3-stagger' : 't3-stagger';
+          p.style.setProperty('--jeda', (340 + idx * 100) + 'ms');
+          p.textContent = teks;
+          elInvSurat.appendChild(p);
+        });
+      }
+    }
+  }
+
   /* ── Tampilkan shell undangan ────────────────────────────── */
   function tampilkanShell(pakaiHash) {
+    muatKontenPembuka();
     if (preloader) preloader.hidden = true;
     if (kolaseWrapper) kolaseWrapper.hidden = true;
     if (kolaseReduced) kolaseReduced.hidden = true;

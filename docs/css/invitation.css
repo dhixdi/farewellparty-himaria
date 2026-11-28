@@ -164,10 +164,12 @@ html.mode-undangan {
   align-items: center;
   justify-content: center;
   gap: 1rem;
-  padding: 2.25rem 1.4rem;
+  padding: 2.5rem 1.45rem;
   border: 1px solid var(--emas-redup);
-  background: linear-gradient(165deg, rgba(59, 11, 23, 0.42) 0%, rgba(14, 5, 8, 0.72) 100%);
-  box-shadow: inset 0 0 36px rgba(14, 5, 8, 0.65);
+  outline: 1px solid rgba(207, 169, 87, 0.11);
+  outline-offset: -12px;
+  background: linear-gradient(165deg, rgba(59, 11, 23, 0.44) 0%, rgba(14, 5, 8, 0.82) 100%);
+  box-shadow: inset 0 0 40px rgba(14, 5, 8, 0.72);
 }
 
 /* Empat sudut ornamen emas konsisten */
@@ -177,11 +179,11 @@ html.mode-undangan {
 .bingkai-sudut::after {
   content: "";
   position: absolute;
-  width: 22px;
-  height: 22px;
+  width: 24px;
+  height: 24px;
   border-color: var(--emas);
   border-style: solid;
-  opacity: 0.55;
+  opacity: 0.65;
   pointer-events: none;
 }
 
@@ -215,21 +217,51 @@ html.mode-undangan {
   border-width: 0 0 1.5px 1.5px;
 }
 
+/* Ornamen filigree SVG */
+.ornamen-filigree {
+  width: min(76%, 240px);
+  height: auto;
+  opacity: 0.82;
+  flex-shrink: 0;
+}
+
+.ornamen-filigree--kecil {
+  width: min(54%, 170px);
+  opacity: 0.65;
+}
+
+/* Animasi reveal bertahap (transform, opacity, filter saja) */
+.reveal .t3-stagger {
+  opacity: 0;
+  transform: translateY(16px);
+  filter: blur(2px);
+  transition:
+    opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--jeda, 0ms),
+    transform 0.65s cubic-bezier(0.22, 1, 0.36, 1) var(--jeda, 0ms),
+    filter 0.65s ease var(--jeda, 0ms);
+}
+
+.reveal.terlihat .t3-stagger {
+  opacity: 1;
+  transform: none;
+  filter: none;
+}
+
 /* Label & judul kerangka */
 .section-eyebrow {
   font-family: var(--font-label);
   font-size: 0.7rem;
-  letter-spacing: 0.22em;
+  letter-spacing: 0.24em;
   text-transform: uppercase;
   color: var(--perak);
-  opacity: 0.75;
+  opacity: 0.82;
 }
 
-.shell-undangan .section h2,
-.shell-undangan .section h1 {
+.shell-undangan .section h2 {
   font-family: var(--font-judul);
-  font-size: clamp(1.45rem, 5.2vw, 2rem);
+  font-size: clamp(1.32rem, 5vw, 1.78rem);
   color: var(--emas);
+  line-height: 1.3;
   margin-bottom: 0.25rem;
 }
 
@@ -241,10 +273,162 @@ html.mode-undangan {
   max-width: 34ch;
 }
 
-.section-topeng {
-  width: 92px;
+/* ==========================================================
+   2A. SECTION OPENING (T3)
+   ========================================================== */
+.section-opening .section-bingkai {
+  gap: 0.85rem;
+  background:
+    radial-gradient(ellipse at 50% 34%, rgba(90, 20, 38, 0.74) 0%, rgba(59, 11, 23, 0.45) 48%, rgba(14, 5, 8, 0.9) 100%);
+}
+
+.opening-topeng {
+  width: min(52vw, 210px);
   height: auto;
   margin-bottom: 0.25rem;
+  filter: drop-shadow(0 6px 20px rgba(207, 169, 87, 0.24)) drop-shadow(0 0 36px rgba(90, 20, 38, 0.75));
+}
+
+.reveal.terlihat .opening-topeng {
+  animation: topeng-nafas 5s ease-in-out 0.8s infinite alternate;
+}
+
+@keyframes topeng-nafas {
+  from {
+    transform: translateY(0);
+    filter: drop-shadow(0 6px 20px rgba(207, 169, 87, 0.22)) drop-shadow(0 0 32px rgba(90, 20, 38, 0.7));
+  }
+  to {
+    transform: translateY(-4px);
+    filter: drop-shadow(0 8px 26px rgba(207, 169, 87, 0.36)) drop-shadow(0 0 42px rgba(207, 169, 87, 0.2));
+  }
+}
+
+/* Judul utama dengan efek kilau emas (kontras tinggi di HP) */
+.opening-judul-wrap {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  padding: 0.12em 0.3em;
+}
+
+.opening-judul {
+  font-family: var(--font-judul);
+  font-size: clamp(1.95rem, 8.4vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: 0.05em;
+  color: var(--emas);
+  margin: 0;
+  background: linear-gradient(110deg, #dfbc6b 0%, #fff0bc 34%, #cfa957 62%, #f5dc99 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  filter: drop-shadow(0 2px 12px rgba(207, 169, 87, 0.22));
+}
+
+/* Sapuan kilau cahaya di atas judul saat masuk layar (transform + opacity) */
+.opening-judul-wrap::after {
+  content: "";
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -35%;
+  width: 34%;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 246, 214, 0.38) 50%,
+    transparent 100%
+  );
+  opacity: 0;
+  transform: translateX(-100%) skewX(-22deg);
+}
+
+.reveal.terlihat .opening-judul-wrap::after {
+  animation: kilau-sapu 2.4s cubic-bezier(0.25, 0.8, 0.25, 1) 0.45s 2;
+}
+
+@keyframes kilau-sapu {
+  0%   { transform: translateX(-100%) skewX(-22deg); opacity: 0; }
+  20%  { opacity: 0.7; }
+  80%  { opacity: 0.55; }
+  100% { transform: translateX(460%) skewX(-22deg); opacity: 0; }
+}
+
+.opening-sub {
+  font-family: var(--font-teks);
+  font-style: italic;
+  font-size: clamp(1.22rem, 4.5vw, 1.52rem);
+  color: var(--perak);
+  letter-spacing: 0.04em;
+  margin-top: -0.15rem;
+}
+
+.opening-meta {
+  font-family: var(--font-label);
+  font-size: clamp(0.64rem, 2.3vw, 0.75rem);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--teks);
+  opacity: 0.9;
+  line-height: 1.7;
+  max-width: 100%;
+}
+
+.opening-meta-baris {
+  display: block;
+}
+
+.opening-gulir {
+  margin-top: 0.75rem;
+  font-family: var(--font-label);
+  font-size: 0.62rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--emas);
+  opacity: 0.68;
+}
+
+/* ==========================================================
+   2B. SECTION INVITATION (T3)
+   ========================================================== */
+.section-invitation .section-bingkai {
+  gap: 0.85rem;
+  padding: 2rem 1.4rem;
+}
+
+.invitation-judul {
+  font-family: var(--font-judul);
+  font-size: clamp(1.22rem, 4.7vw, 1.56rem);
+  line-height: 1.32;
+  color: var(--emas);
+  max-width: 24ch;
+  text-shadow: 0 2px 14px rgba(14, 5, 8, 0.75);
+}
+
+.invitation-surat {
+  display: flex;
+  flex-direction: column;
+  gap: 0.85rem;
+  max-width: 33ch;
+  text-align: center;
+}
+
+.invitation-surat p {
+  font-family: var(--font-teks);
+  font-size: clamp(1.04rem, 3.7vw, 1.15rem);
+  line-height: 1.7;
+  color: var(--teks);
+}
+
+.invitation-surat .invitation-penutup {
+  color: var(--emas);
+  font-style: italic;
+  font-weight: 600;
+  font-size: clamp(1.06rem, 3.8vw, 1.18rem);
+  padding-top: 0.25rem;
 }
 
 .shell-undangan .footer {
@@ -470,8 +654,17 @@ html.mode-undangan {
   .segel-animasi .segel-lilin,
   .bersegel-lipatan,
   .tirai-transisi,
-  .tirai-panel {
+  .tirai-panel,
+  .opening-topeng,
+  .opening-judul-wrap::after {
     animation: none !important;
+    transition: none !important;
+  }
+
+  .reveal .t3-stagger {
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
     transition: none !important;
   }
 }

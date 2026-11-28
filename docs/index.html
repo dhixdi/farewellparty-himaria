@@ -23,7 +23,7 @@
   <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/collage.css?v=3">
-  <link rel="stylesheet" href="css/invitation.css?v=1">
+  <link rel="stylesheet" href="css/invitation.css?v=2">
 </head>
 <body>
 
@@ -157,29 +157,68 @@
 <main id="shell-undangan" class="shell-undangan" hidden aria-label="Undangan Farewell Party HIMARIA 2026">
 
   <!-- 1. Opening -->
-  <section id="opening" class="section">
+  <section id="opening" class="section section-opening">
     <div class="section-bingkai reveal">
       <div class="bingkai-sudut" aria-hidden="true"></div>
-      <svg class="section-topeng" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
+      <svg class="opening-topeng t3-stagger" style="--jeda:60ms" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
         <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
         <ellipse cx="95"  cy="82" rx="30" ry="17" fill="#0e0508"/>
         <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
         <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
         <circle cx="150" cy="16" r="4" fill="#cfa957"/>
       </svg>
-      <p class="section-eyebrow">Opening</p>
-      <h2>Unveiled Memories</h2>
-      <p class="section-sub">One Last Night · Farewell Party HIMARIA 2026</p>
+
+      <svg class="ornamen-filigree t3-stagger" style="--jeda:140ms" viewBox="0 0 280 28" fill="none" aria-hidden="true">
+        <line x1="8" y1="14" x2="94" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+        <path d="M96 14c10-9 20-9 28 0-8 9-18 9-28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <polygon points="140,4 148,14 140,24 132,14" fill="#cfa957" opacity="0.8"/>
+        <circle cx="140" cy="14" r="10" stroke="#cfa957" stroke-width="0.8" opacity="0.45"/>
+        <path d="M184 14c-10-9-20-9-28 0 8 9 18 9 28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <line x1="186" y1="14" x2="272" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+      </svg>
+
+      <div class="opening-judul-wrap t3-stagger" style="--jeda:220ms">
+        <h1 id="opening-judul" class="opening-judul">Unveiled Memories</h1>
+      </div>
+      <p id="opening-sub" class="opening-sub t3-stagger" style="--jeda:320ms">One Last Night</p>
+      <p id="opening-meta" class="opening-meta t3-stagger" style="--jeda:420ms">
+        <span class="opening-meta-baris">Farewell Party HIMARIA 2026</span>
+        <span class="opening-meta-baris">Kabinet Arkapranata, UGM</span>
+      </p>
+      <p class="opening-gulir t3-stagger" style="--jeda:540ms" aria-hidden="true">Gulir ke bawah &darr;</p>
     </div>
   </section>
 
   <!-- 2. Invitation -->
-  <section id="invitation" class="section">
+  <section id="invitation" class="section section-invitation">
     <div class="section-bingkai reveal">
       <div class="bingkai-sudut" aria-hidden="true"></div>
-      <p class="section-eyebrow">Invitation</p>
-      <h2>Every Ending Holds a Story</h2>
-      <p class="section-sub">Bagian surat undangan (diisi pada tahap T3).</p>
+      <p class="section-eyebrow t3-stagger" style="--jeda:60ms">Invitation</p>
+
+      <svg class="ornamen-filigree t3-stagger" style="--jeda:120ms" viewBox="0 0 280 28" fill="none" aria-hidden="true">
+        <line x1="8" y1="14" x2="94" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+        <path d="M96 14c10-9 20-9 28 0-8 9-18 9-28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <polygon points="140,4 148,14 140,24 132,14" fill="#cfa957" opacity="0.8"/>
+        <circle cx="140" cy="14" r="10" stroke="#cfa957" stroke-width="0.8" opacity="0.45"/>
+        <path d="M184 14c-10-9-20-9-28 0 8 9 18 9 28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <line x1="186" y1="14" x2="272" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+      </svg>
+
+      <h2 id="invitation-judul" class="invitation-judul t3-stagger" style="--jeda:200ms">Every ending holds a story worth remembering.</h2>
+
+      <svg class="ornamen-filigree ornamen-filigree--kecil t3-stagger" style="--jeda:260ms" viewBox="0 0 200 16" fill="none" aria-hidden="true">
+        <line x1="0" y1="8" x2="78" y2="8" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+        <circle cx="90" cy="8" r="2.2" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+        <polygon points="100,3 105,8 100,13 95,8" fill="#cfa957" opacity="0.75"/>
+        <circle cx="110" cy="8" r="2.2" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+        <line x1="122" y1="8" x2="200" y2="8" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+      </svg>
+
+      <div id="invitation-surat" class="invitation-surat">
+        <p class="t3-stagger" style="--jeda:340ms">Setahun berjalan, banyak tawa, rapat yang molor, dan malam-malam panjang yang kita lewati bersama.</p>
+        <p class="t3-stagger" style="--jeda:440ms">Kini kabinet Arkapranata sampai di penghujung. Malam ini kita kenakan topeng sekali lagi, lalu melepasnya satu per satu sambil mengenang semua yang pernah terjadi.</p>
+        <p class="invitation-penutup t3-stagger" style="--jeda:540ms">Dengan hormat, kami mengundang kamu ke malam terakhir kita.</p>
+      </div>
     </div>
   </section>
 
@@ -339,7 +378,7 @@
 <script src="js/api.js"></script>
 <script src="js/music.js?v=1"></script>
 <script src="js/collage.js?v=4"></script>
-<script src="js/invitation.js?v=1"></script>
+<script src="js/invitation.js?v=2"></script>
 
 </body>
 </html>
