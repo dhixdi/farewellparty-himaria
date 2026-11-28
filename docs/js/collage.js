@@ -272,7 +272,7 @@
     const maxScroll = wrapperH - viewH;
     const p         = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
 
-    targetCamZ = p * TOTAL_KEDALAMAN;
+    targetCamZ = -(p * TOTAL_KEDALAMAN);
     mulaiRaf();
 
     // Sembunyikan petunjuk scroll setelah scroll pertama
