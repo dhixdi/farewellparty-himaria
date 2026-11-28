@@ -4,6 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>RSVP — Unveiled Memories: One Last Night</title>
+  <meta name="robots" content="noindex,nofollow">
 
   <!-- Open Graph -->
   <meta property="og:type" content="website">
@@ -21,18 +22,291 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/rsvp.css">
 </head>
-<body>
+<body class="rsvp-page">
 
-  <div class="halaman-segera">
-    <div>
-      <h1>RSVP</h1>
-      <p>Segera hadir</p>
-      <a href="index.html" class="btn btn--outline btn--kecil" style="margin-top:1.5rem">← Kembali ke undangan</a>
-    </div>
+  <!-- Ornamen latar masquerade -->
+  <div class="rsvp-bg-ornament" aria-hidden="true">
+    <svg viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28 104c40-44 92-52 140-28 12 8 56 8 64 0 48-24 100-16 140 28-8 56-52 96-108 84-24-4-40-24-48-40-8 20-24 36-48 40-56 12-100-28-108-84z" fill="currentColor" opacity=".07"/>
+      <ellipse cx="128" cy="120" rx="40" ry="24" fill="currentColor" opacity=".05"/>
+      <ellipse cx="272" cy="120" rx="40" ry="24" fill="currentColor" opacity=".05"/>
+    </svg>
   </div>
 
+  <main class="rsvp-wrap" id="main">
+
+    <!-- Header -->
+    <header class="rsvp-header">
+      <p class="rsvp-header__label">Farewell Party HIMARIA 2026</p>
+      <h1 class="rsvp-header__title">Konfirmasi Kehadiran</h1>
+      <p class="rsvp-header__subtitle">Unveiled Memories: One Last Night</p>
+    </header>
+
+    <!-- Kontainer form utama -->
+    <div class="rsvp-card" id="rsvp-card">
+
+      <!-- Stepper -->
+      <nav class="stepper" aria-label="Langkah pengisian RSVP" id="stepper">
+        <div class="stepper__track" role="list">
+          <div class="stepper__step stepper__step--active" id="step-ind-1" role="listitem" aria-current="step">
+            <div class="stepper__dot"><span>1</span></div>
+            <span class="stepper__label">Data Diri</span>
+          </div>
+          <div class="stepper__line" id="line-1-2"></div>
+          <div class="stepper__step" id="step-ind-2" role="listitem">
+            <div class="stepper__dot"><span>2</span></div>
+            <span class="stepper__label">Kehadiran</span>
+          </div>
+          <div class="stepper__line" id="line-2-3"></div>
+          <div class="stepper__step stepper__step--optional" id="step-ind-3" role="listitem">
+            <div class="stepper__dot"><span>3</span></div>
+            <span class="stepper__label">Pembayaran</span>
+          </div>
+          <div class="stepper__line" id="line-3-4"></div>
+          <div class="stepper__step" id="step-ind-4" role="listitem">
+            <div class="stepper__dot"><span>4</span></div>
+            <span class="stepper__label">Kirim</span>
+          </div>
+        </div>
+      </nav>
+
+      <!-- ============================================================
+           LANGKAH 1 - Data Diri
+      ============================================================ -->
+      <section class="rsvp-step" id="step-1" aria-labelledby="step1-title">
+        <h2 class="rsvp-step__title" id="step1-title">Data Diri</h2>
+        <p class="rsvp-step__desc">Pastikan data di bawah benar agar tiket dikirim ke alamat yang tepat.</p>
+
+        <form id="form-data" novalidate>
+          <!-- Honeypot (tersembunyi dari manusia) -->
+          <div class="hp-field" aria-hidden="true">
+            <label for="hp">Jangan diisi</label>
+            <input type="text" id="hp" name="hp" tabindex="-1" autocomplete="off">
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="f-nama">Nama Lengkap <span class="form-required" aria-hidden="true">*</span></label>
+            <input
+              class="form-input"
+              type="text"
+              id="f-nama"
+              name="nama"
+              autocomplete="name"
+              maxlength="60"
+              placeholder="cth. Raden Ajeng Kartini"
+              required
+              aria-describedby="err-nama"
+            >
+            <span class="form-error" id="err-nama" role="alert" aria-live="polite"></span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="f-email">Email Aktif <span class="form-required" aria-hidden="true">*</span></label>
+            <input
+              class="form-input"
+              type="email"
+              id="f-email"
+              name="email"
+              autocomplete="email"
+              placeholder="kamu@example.com"
+              required
+              aria-describedby="err-email"
+            >
+            <span class="form-error" id="err-email" role="alert" aria-live="polite"></span>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="f-dept">Departemen / Biro <span class="form-required" aria-hidden="true">*</span></label>
+            <div class="form-select-wrap">
+              <select class="form-select" id="f-dept" name="departemen" autocomplete="organization" required aria-describedby="err-dept">
+                <option value="" disabled selected>Pilih departemen</option>
+              </select>
+            </div>
+            <span class="form-error" id="err-dept" role="alert" aria-live="polite"></span>
+          </div>
+
+          <div class="step-actions">
+            <button type="submit" class="btn btn--primer btn--blok">Lanjut</button>
+          </div>
+        </form>
+      </section>
+
+      <!-- ============================================================
+           LANGKAH 2 - Kehadiran
+      ============================================================ -->
+      <section class="rsvp-step rsvp-step--hidden" id="step-2" aria-labelledby="step2-title">
+        <h2 class="rsvp-step__title" id="step2-title">Konfirmasi Kehadiran</h2>
+
+        <!-- Kotak catatan bergaya emas -->
+        <div class="nota-emas" id="nota-identitas" aria-label="Identitas yang diisi">
+          <div class="nota-emas__nama" id="nota-nama"></div>
+          <div class="nota-emas__detail">
+            <span id="nota-email"></span>
+            <span class="nota-emas__sep" aria-hidden="true">&#183;</span>
+            <span id="nota-dept"></span>
+          </div>
+        </div>
+
+        <p class="rsvp-step__desc">Apakah kamu dapat hadir di malam yang istimewa ini?</p>
+
+        <div class="pilihan-hadir" role="group" aria-label="Pilihan kehadiran">
+          <button class="pilihan-hadir__btn" id="btn-hadir" type="button" aria-pressed="false">
+            <span class="pilihan-hadir__ikon" aria-hidden="true">&#127917;</span>
+            <strong>Hadir</strong>
+            <small>Saya akan datang</small>
+          </button>
+          <button class="pilihan-hadir__btn" id="btn-tidak-hadir" type="button" aria-pressed="false">
+            <span class="pilihan-hadir__ikon" aria-hidden="true">&#128140;</span>
+            <strong>Tidak Hadir</strong>
+            <small>Saya berhalangan</small>
+          </button>
+        </div>
+
+        <div class="step-actions step-actions--kiri">
+          <button class="btn btn--outline btn--kecil" id="back-2" type="button">&#8592; Kembali</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           LANGKAH 3 - Pembayaran
+      ============================================================ -->
+      <section class="rsvp-step rsvp-step--hidden" id="step-3" aria-labelledby="step3-title">
+        <h2 class="rsvp-step__title" id="step3-title">Pembayaran</h2>
+
+        <!-- Kotak catatan bergaya emas -->
+        <div class="nota-emas" aria-label="Identitas yang diisi">
+          <div class="nota-emas__nama" id="nota-nama-3"></div>
+          <div class="nota-emas__detail">
+            <span id="nota-email-3"></span>
+            <span class="nota-emas__sep" aria-hidden="true">&#183;</span>
+            <span id="nota-dept-3"></span>
+          </div>
+        </div>
+
+        <!-- Info rekening -->
+        <div class="rekening-box" aria-label="Informasi rekening tujuan">
+          <p class="rekening-box__bank" id="pay-bank"></p>
+          <div class="rekening-box__nomor-wrap">
+            <span class="rekening-box__nomor" id="pay-nomor" aria-label="Nomor rekening"></span>
+            <button class="btn-salin" id="btn-salin" type="button" aria-label="Salin nomor rekening">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+              <span id="salin-label">Salin</span>
+            </button>
+          </div>
+          <p class="rekening-box__holder" id="pay-holder"></p>
+          <p class="rekening-box__nominal" id="pay-nominal"></p>
+        </div>
+
+        <!-- Upload bukti -->
+        <div class="form-field upload-field">
+          <label class="form-label" for="f-bukti">Foto Bukti Transfer <span class="form-required" aria-hidden="true">*</span></label>
+          <p class="form-hint">JPG / PNG / WebP, maks 8 MB. Foto akan dikompres otomatis sebelum dikirim.</p>
+
+          <div class="upload-dropzone" id="upload-dropzone" role="button" tabindex="0" aria-label="Pilih atau jatuhkan foto bukti transfer" aria-describedby="err-bukti">
+            <input
+              class="upload-input"
+              type="file"
+              id="f-bukti"
+              name="bukti"
+              accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+              aria-hidden="true"
+              tabindex="-1"
+            >
+            <div class="upload-dropzone__inner" id="upload-placeholder">
+              <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+              <p>Ketuk untuk memilih foto<br><small>atau seret file ke sini</small></p>
+            </div>
+            <div class="upload-preview" id="upload-preview" hidden>
+              <img id="preview-img" alt="Preview bukti transfer" src="">
+              <button class="upload-preview__hapus" id="btn-hapus-foto" type="button" aria-label="Hapus foto">&#10005;</button>
+              <p class="upload-preview__info" id="preview-info"></p>
+            </div>
+          </div>
+          <span class="form-error" id="err-bukti" role="alert" aria-live="polite"></span>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn--primer btn--blok" id="btn-ke-4" type="button">Lanjut ke Ringkasan</button>
+        </div>
+        <div class="step-actions step-actions--kiri" style="margin-top:.5rem">
+          <button class="btn btn--outline btn--kecil" id="back-3" type="button">&#8592; Kembali</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           LANGKAH 4 - Ringkasan dan Kirim
+      ============================================================ -->
+      <section class="rsvp-step rsvp-step--hidden" id="step-4" aria-labelledby="step4-title">
+        <h2 class="rsvp-step__title" id="step4-title">Ringkasan</h2>
+        <p class="rsvp-step__desc">Periksa kembali data sebelum mengirim.</p>
+
+        <!-- Kotak catatan bergaya emas - ringkasan lengkap -->
+        <div class="nota-emas nota-emas--ringkasan" id="nota-ringkasan" aria-label="Ringkasan data RSVP">
+          <div class="nota-emas__nama" id="sum-nama"></div>
+          <div class="nota-emas__detail">
+            <span id="sum-email"></span>
+            <span class="nota-emas__sep" aria-hidden="true">&#183;</span>
+            <span id="sum-dept"></span>
+          </div>
+          <div class="nota-emas__badge" id="sum-hadir-badge"></div>
+          <div class="nota-emas__bukti-wrap" id="sum-bukti-wrap" hidden>
+            <img id="sum-bukti-img" alt="Preview bukti transfer" src="" class="nota-emas__bukti-thumb">
+            <span class="nota-emas__bukti-label">Bukti transfer terlampir</span>
+          </div>
+        </div>
+
+        <!-- Progress pesan -->
+        <p class="progress-msg" id="progress-msg" aria-live="polite" aria-atomic="true"></p>
+
+        <!-- Error / retry -->
+        <div class="error-box" id="error-box" hidden role="alert">
+          <p id="error-msg"></p>
+          <button class="btn btn--outline btn--kecil" id="btn-retry" type="button">Coba Lagi</button>
+        </div>
+
+        <div class="step-actions">
+          <button class="btn btn--primer btn--blok" id="btn-kirim" type="button">
+            <span id="kirim-label">Kirim Konfirmasi</span>
+          </button>
+        </div>
+        <div class="step-actions step-actions--kiri" style="margin-top:.5rem">
+          <button class="btn btn--outline btn--kecil" id="back-4" type="button">&#8592; Kembali</button>
+        </div>
+      </section>
+
+      <!-- ============================================================
+           LANGKAH 5 - Sukses
+      ============================================================ -->
+      <section class="rsvp-step rsvp-step--hidden" id="step-sukses" aria-labelledby="step-sukses-title">
+        <div class="sukses-wrap">
+          <div class="sukses-topeng" aria-hidden="true">
+            <svg viewBox="0 0 120 72" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M8 32c14-16 34-20 52-10 4 3 16 3 18 0 18-10 38-6 52 10-3 20-18 36-40 31-9-2-15-9-18-15-3 7-9 13-18 15-22 5-37-11-40-31z" fill="#5a1426" stroke="#cfa957" stroke-width="2"/>
+              <ellipse cx="38" cy="36" rx="12" ry="7" fill="#0e0508"/>
+              <ellipse cx="82" cy="36" rx="12" ry="7" fill="#0e0508"/>
+              <path d="M50 28 Q60 36 70 28" stroke="#cfa957" stroke-width="1.5" fill="none" stroke-linecap="round"/>
+            </svg>
+          </div>
+          <h2 class="sukses-judul" id="step-sukses-title">Terima Kasih!</h2>
+          <div class="sukses-pesan" id="sukses-pesan"></div>
+          <p class="sukses-email-note" id="sukses-email-note" hidden></p>
+          <a href="index.html?buka=1#opening" class="btn btn--primer sukses-kembali">&#8592; Kembali ke Undangan</a>
+        </div>
+      </section>
+
+    </div><!-- /rsvp-card -->
+
+  </main>
+
+  <footer class="rsvp-footer">
+    <p>Farewell Party HIMARIA 2026 &mdash; Kabinet Arkapranata</p>
+  </footer>
+
+  <!-- Scripts -->
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/rsvp.js"></script>
 </body>
 </html>

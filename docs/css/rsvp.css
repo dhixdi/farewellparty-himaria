@@ -1,1 +1,862 @@
-/* rsvp.css — Gaya form RSVP (Fase R3) */
+/* =================================================================
+   rsvp.css — Gaya Form RSVP Bertema Masquerade
+   Fase R3 — Farewell Party HIMARIA 2026
+   ================================================================= */
+
+/* -----------------------------------------------------------------
+   Layout Halaman
+   ----------------------------------------------------------------- */
+.rsvp-page {
+  background: var(--hitam);
+  color: var(--teks);
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+
+.rsvp-bg-ornament {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  z-index: 0;
+  color: var(--emas);
+  opacity: .6;
+}
+
+.rsvp-bg-ornament svg {
+  width: 100%;
+  max-width: 600px;
+}
+
+.rsvp-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 1.5rem 1rem 2rem;
+  flex: 1;
+  box-sizing: border-box;
+}
+
+/* -----------------------------------------------------------------
+   Header
+   ----------------------------------------------------------------- */
+.rsvp-header {
+  text-align: center;
+  padding-bottom: 1.5rem;
+}
+
+.rsvp-header__label {
+  font-family: var(--font-label);
+  font-size: .75rem;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--emas);
+  opacity: .8;
+  margin: 0 0 .4rem;
+}
+
+.rsvp-header__title {
+  font-family: var(--font-judul);
+  font-size: clamp(1.3rem, 5vw, 1.7rem);
+  color: var(--emas);
+  margin: 0 0 .3rem;
+  line-height: 1.2;
+}
+
+.rsvp-header__subtitle {
+  font-family: var(--font-teks);
+  font-style: italic;
+  font-size: .95rem;
+  color: var(--perak);
+  margin: 0;
+  opacity: .85;
+}
+
+/* -----------------------------------------------------------------
+   Card
+   ----------------------------------------------------------------- */
+.rsvp-card {
+  background: linear-gradient(160deg, #1a0a10 0%, #0e0508 100%);
+  border: 1px solid rgba(207, 169, 87, .25);
+  border-radius: 12px;
+  padding: 1.5rem 1.25rem;
+  box-shadow: 0 8px 32px rgba(0,0,0,.6);
+}
+
+/* -----------------------------------------------------------------
+   Stepper
+   ----------------------------------------------------------------- */
+.stepper {
+  margin-bottom: 1.5rem;
+}
+
+.stepper__track {
+  display: flex;
+  align-items: center;
+  gap: 0;
+}
+
+.stepper__step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .3rem;
+  flex: 0 0 auto;
+}
+
+.stepper__dot {
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  border: 2px solid rgba(207, 169, 87, .3);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: transparent;
+  transition: background .3s, border-color .3s;
+}
+
+.stepper__dot span {
+  font-family: var(--font-label);
+  font-size: .7rem;
+  font-weight: 700;
+  color: var(--perak);
+  line-height: 1;
+  transition: color .3s;
+}
+
+.stepper__label {
+  font-family: var(--font-label);
+  font-size: .6rem;
+  letter-spacing: .05em;
+  color: var(--perak);
+  opacity: .5;
+  white-space: nowrap;
+  transition: color .3s, opacity .3s;
+}
+
+.stepper__line {
+  flex: 1;
+  height: 1px;
+  background: rgba(207, 169, 87, .2);
+  margin-bottom: 1.2rem; /* align with dot center */
+  transition: background .3s;
+}
+
+/* Active step */
+.stepper__step--active .stepper__dot {
+  background: var(--emas);
+  border-color: var(--emas);
+}
+
+.stepper__step--active .stepper__dot span {
+  color: var(--hitam);
+}
+
+.stepper__step--active .stepper__label {
+  color: var(--emas);
+  opacity: 1;
+}
+
+/* Done step */
+.stepper__step--done .stepper__dot {
+  background: rgba(207, 169, 87, .2);
+  border-color: var(--emas);
+}
+
+.stepper__step--done .stepper__dot span {
+  color: var(--emas);
+}
+
+.stepper__step--done .stepper__label {
+  color: var(--emas);
+  opacity: .7;
+}
+
+/* Done line */
+.stepper__line--done {
+  background: rgba(207, 169, 87, .5);
+}
+
+/* Optional step label */
+.stepper__step--optional .stepper__label::after {
+  content: "";
+}
+
+/* Skipped (tidak hadir — step 3 dilewati) */
+.stepper__step--skip .stepper__dot {
+  opacity: .3;
+}
+
+.stepper__step--skip .stepper__label {
+  opacity: .3;
+}
+
+/* -----------------------------------------------------------------
+   Step Sections
+   ----------------------------------------------------------------- */
+.rsvp-step {
+  animation: fadeSlideIn .3s ease both;
+}
+
+.rsvp-step--hidden {
+  display: none !important;
+}
+
+@keyframes fadeSlideIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rsvp-step { animation: none; }
+}
+
+.rsvp-step__title {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--emas);
+  margin: 0 0 .4rem;
+}
+
+.rsvp-step__desc {
+  font-family: var(--font-teks);
+  font-size: .9rem;
+  color: var(--perak);
+  opacity: .85;
+  margin: 0 0 1.25rem;
+  line-height: 1.6;
+}
+
+/* -----------------------------------------------------------------
+   Kotak Catatan Bergaya Emas (Nota)
+   ----------------------------------------------------------------- */
+.nota-emas {
+  background: rgba(207, 169, 87, .07);
+  border: 1px solid rgba(207, 169, 87, .35);
+  border-left: 3px solid var(--emas);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.nota-emas__nama {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 700;
+  color: var(--emas);
+  letter-spacing: .03em;
+  margin-bottom: .2rem;
+}
+
+.nota-emas__detail {
+  font-family: var(--font-teks);
+  font-size: .8rem;
+  color: var(--perak);
+  display: flex;
+  flex-wrap: wrap;
+  gap: .2rem .4rem;
+  align-items: center;
+}
+
+.nota-emas__sep {
+  color: var(--emas);
+  opacity: .5;
+}
+
+.nota-emas__badge {
+  margin-top: .6rem;
+  display: inline-block;
+  font-family: var(--font-label);
+  font-size: .7rem;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: .2em .6em;
+  border-radius: 999px;
+  border: 1px solid;
+}
+
+.nota-emas__badge--hadir {
+  color: #7ecfab;
+  border-color: #7ecfab;
+  background: rgba(126, 207, 171, .1);
+}
+
+.nota-emas__badge--tidak {
+  color: var(--perak);
+  border-color: var(--perak);
+  background: rgba(191, 195, 204, .08);
+  opacity: .7;
+}
+
+.nota-emas__bukti-wrap {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  margin-top: .7rem;
+  padding-top: .7rem;
+  border-top: 1px solid rgba(207, 169, 87, .2);
+}
+
+.nota-emas__bukti-thumb {
+  width: 48px;
+  height: 48px;
+  object-fit: cover;
+  border-radius: 4px;
+  border: 1px solid rgba(207, 169, 87, .3);
+}
+
+.nota-emas__bukti-label {
+  font-family: var(--font-teks);
+  font-size: .8rem;
+  color: var(--perak);
+  opacity: .8;
+}
+
+.nota-emas--ringkasan {
+  margin-bottom: 1rem;
+}
+
+/* -----------------------------------------------------------------
+   Formulir — Field
+   ----------------------------------------------------------------- */
+.form-field {
+  margin-bottom: 1rem;
+}
+
+.form-label {
+  display: block;
+  font-family: var(--font-label);
+  font-size: .75rem;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+  color: var(--emas);
+  margin-bottom: .4rem;
+}
+
+.form-required {
+  color: #e06b6b;
+  margin-left: .1em;
+}
+
+.form-hint {
+  font-family: var(--font-teks);
+  font-size: .78rem;
+  color: var(--perak);
+  opacity: .7;
+  margin: .2rem 0 .6rem;
+}
+
+.form-input,
+.form-select {
+  width: 100%;
+  box-sizing: border-box;
+  background: rgba(255,255,255,.04);
+  border: 1px solid rgba(207, 169, 87, .3);
+  border-radius: 8px;
+  padding: .75rem 1rem;
+  color: var(--teks);
+  font-family: var(--font-teks);
+  font-size: 1rem;
+  outline: none;
+  transition: border-color .2s, background .2s, box-shadow .2s;
+  -webkit-appearance: none;
+  appearance: none;
+  min-height: 44px;
+}
+
+.form-input::placeholder {
+  color: var(--perak);
+  opacity: .4;
+}
+
+.form-input:focus,
+.form-select:focus {
+  border-color: var(--emas);
+  background: rgba(207, 169, 87, .06);
+  box-shadow: 0 0 0 3px rgba(207, 169, 87, .15);
+}
+
+.form-input.invalid,
+.form-select.invalid {
+  border-color: #e06b6b;
+  box-shadow: 0 0 0 3px rgba(224, 107, 107, .15);
+}
+
+.form-select-wrap {
+  position: relative;
+}
+
+.form-select-wrap::after {
+  content: "";
+  pointer-events: none;
+  position: absolute;
+  right: 1rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 0;
+  height: 0;
+  border-left: 5px solid transparent;
+  border-right: 5px solid transparent;
+  border-top: 6px solid var(--emas);
+  opacity: .7;
+}
+
+.form-select option {
+  background: #1a0a10;
+  color: var(--teks);
+}
+
+.form-error {
+  display: block;
+  font-family: var(--font-teks);
+  font-size: .78rem;
+  color: #e06b6b;
+  margin-top: .3rem;
+  min-height: 1em;
+}
+
+/* -----------------------------------------------------------------
+   Tombol Aksi
+   ----------------------------------------------------------------- */
+.step-actions {
+  margin-top: 1.5rem;
+  display: flex;
+  justify-content: flex-end;
+}
+
+.step-actions--kiri {
+  justify-content: flex-start;
+}
+
+.btn--blok {
+  width: 100%;
+  justify-content: center;
+}
+
+/* Override btn--primer khusus rsvp page (pastikan min-height 44px) */
+.rsvp-page .btn {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .4rem;
+}
+
+/* -----------------------------------------------------------------
+   Pilihan Hadir / Tidak Hadir
+   ----------------------------------------------------------------- */
+.pilihan-hadir {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: .75rem;
+  margin-bottom: .5rem;
+}
+
+.pilihan-hadir__btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+  padding: 1.1rem .75rem;
+  background: rgba(255,255,255,.04);
+  border: 2px solid rgba(207, 169, 87, .2);
+  border-radius: 10px;
+  color: var(--teks);
+  cursor: pointer;
+  transition: border-color .2s, background .2s, transform .15s;
+  min-height: 44px;
+  font-family: var(--font-teks);
+}
+
+.pilihan-hadir__btn strong {
+  font-family: var(--font-label);
+  font-size: .8rem;
+  letter-spacing: .05em;
+  color: var(--emas);
+}
+
+.pilihan-hadir__btn small {
+  font-size: .72rem;
+  color: var(--perak);
+  opacity: .7;
+}
+
+.pilihan-hadir__ikon {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.pilihan-hadir__btn:hover,
+.pilihan-hadir__btn:focus-visible {
+  border-color: var(--emas);
+  background: rgba(207, 169, 87, .08);
+  outline: none;
+}
+
+.pilihan-hadir__btn[aria-pressed="true"] {
+  border-color: var(--emas);
+  background: rgba(207, 169, 87, .12);
+  transform: scale(1.02);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pilihan-hadir__btn { transition: none; transform: none !important; }
+}
+
+/* -----------------------------------------------------------------
+   Kotak Rekening
+   ----------------------------------------------------------------- */
+.rekening-box {
+  background: rgba(207, 169, 87, .07);
+  border: 1px solid rgba(207, 169, 87, .3);
+  border-radius: 10px;
+  padding: 1rem 1.1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.rekening-box__bank {
+  font-family: var(--font-label);
+  font-size: .75rem;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--perak);
+  opacity: .7;
+  margin: 0 0 .4rem;
+}
+
+.rekening-box__nomor-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: .6rem;
+  margin-bottom: .4rem;
+}
+
+.rekening-box__nomor {
+  font-family: var(--font-label);
+  font-size: 1.3rem;
+  letter-spacing: .15em;
+  color: var(--emas);
+  font-weight: 700;
+}
+
+.rekening-box__holder {
+  font-family: var(--font-teks);
+  font-size: .85rem;
+  color: var(--teks);
+  margin: 0 0 .2rem;
+}
+
+.rekening-box__nominal {
+  font-family: var(--font-label);
+  font-size: 1.05rem;
+  color: var(--emas);
+  letter-spacing: .05em;
+  margin: .3rem 0 0;
+}
+
+/* Tombol salin */
+.btn-salin {
+  display: inline-flex;
+  align-items: center;
+  gap: .3rem;
+  padding: .35rem .75rem;
+  background: transparent;
+  border: 1px solid rgba(207, 169, 87, .4);
+  border-radius: 6px;
+  color: var(--emas);
+  cursor: pointer;
+  font-family: var(--font-label);
+  font-size: .7rem;
+  letter-spacing: .05em;
+  transition: background .2s, border-color .2s;
+  min-height: 44px;
+}
+
+.btn-salin:hover,
+.btn-salin:focus-visible {
+  background: rgba(207, 169, 87, .12);
+  border-color: var(--emas);
+  outline: none;
+}
+
+.btn-salin--tersalin {
+  color: #7ecfab;
+  border-color: #7ecfab;
+  background: rgba(126, 207, 171, .1);
+}
+
+/* -----------------------------------------------------------------
+   Area Upload
+   ----------------------------------------------------------------- */
+.upload-field {
+  margin-bottom: 1rem;
+}
+
+.upload-input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.upload-dropzone {
+  border: 2px dashed rgba(207, 169, 87, .3);
+  border-radius: 10px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  position: relative;
+  overflow: hidden;
+  min-height: 120px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.upload-dropzone:hover,
+.upload-dropzone:focus-visible {
+  border-color: var(--emas);
+  background: rgba(207, 169, 87, .05);
+  outline: none;
+}
+
+.upload-dropzone--drag {
+  border-color: var(--emas);
+  background: rgba(207, 169, 87, .08);
+}
+
+.upload-dropzone__inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: 1.5rem 1rem;
+  color: var(--perak);
+  opacity: .7;
+  text-align: center;
+  pointer-events: none;
+  font-family: var(--font-teks);
+  font-size: .85rem;
+}
+
+.upload-dropzone__inner svg {
+  opacity: .6;
+}
+
+.upload-preview {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .5rem;
+  padding: .75rem;
+  position: relative;
+}
+
+.upload-preview img {
+  max-width: 100%;
+  max-height: 200px;
+  object-fit: contain;
+  border-radius: 6px;
+  border: 1px solid rgba(207, 169, 87, .3);
+}
+
+.upload-preview__hapus {
+  position: absolute;
+  top: .4rem;
+  right: .4rem;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: rgba(0,0,0,.7);
+  border: 1px solid rgba(207, 169, 87, .4);
+  color: var(--perak);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: .75rem;
+  line-height: 1;
+  padding: 0;
+  transition: background .2s;
+}
+
+.upload-preview__hapus:hover {
+  background: rgba(224, 107, 107, .3);
+  color: #e06b6b;
+}
+
+.upload-preview__info {
+  font-family: var(--font-teks);
+  font-size: .75rem;
+  color: var(--perak);
+  opacity: .6;
+  margin: 0;
+}
+
+/* -----------------------------------------------------------------
+   Progress / Error
+   ----------------------------------------------------------------- */
+.progress-msg {
+  font-family: var(--font-teks);
+  font-size: .88rem;
+  color: var(--perak);
+  text-align: center;
+  min-height: 1.4em;
+  margin: .5rem 0;
+  font-style: italic;
+}
+
+.error-box {
+  background: rgba(224, 107, 107, .08);
+  border: 1px solid rgba(224, 107, 107, .3);
+  border-radius: 8px;
+  padding: .9rem 1rem;
+  margin: .75rem 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: .6rem;
+}
+
+.error-box p {
+  font-family: var(--font-teks);
+  font-size: .88rem;
+  color: #e8a0a0;
+  margin: 0;
+  line-height: 1.6;
+}
+
+/* -----------------------------------------------------------------
+   Halaman Sukses
+   ----------------------------------------------------------------- */
+.sukses-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  padding: 1rem 0 .5rem;
+  gap: .75rem;
+}
+
+.sukses-topeng {
+  width: 100px;
+  opacity: .95;
+}
+
+.sukses-topeng svg {
+  width: 100%;
+  height: auto;
+}
+
+.sukses-judul {
+  font-family: var(--font-judul);
+  font-size: clamp(1.4rem, 5vw, 1.8rem);
+  color: var(--emas);
+  margin: 0;
+  line-height: 1.2;
+}
+
+.sukses-pesan {
+  font-family: var(--font-teks);
+  font-size: .95rem;
+  color: var(--teks);
+  line-height: 1.7;
+  max-width: 320px;
+}
+
+.sukses-email-note {
+  font-family: var(--font-teks);
+  font-size: .8rem;
+  color: var(--perak);
+  opacity: .7;
+  font-style: italic;
+  max-width: 300px;
+  margin: 0;
+}
+
+.sukses-kembali {
+  margin-top: .5rem;
+  text-decoration: none;
+}
+
+/* -----------------------------------------------------------------
+   Honeypot
+   ----------------------------------------------------------------- */
+.hp-field {
+  position: absolute;
+  left: -9999px;
+  top: -9999px;
+  opacity: 0;
+  pointer-events: none;
+  tab-size: 0;
+}
+
+/* -----------------------------------------------------------------
+   Footer
+   ----------------------------------------------------------------- */
+.rsvp-footer {
+  text-align: center;
+  padding: 1rem;
+  font-family: var(--font-teks);
+  font-size: .75rem;
+  color: var(--perak);
+  opacity: .4;
+  position: relative;
+  z-index: 1;
+}
+
+/* -----------------------------------------------------------------
+   Tombol Loading State
+   ----------------------------------------------------------------- */
+.btn--loading {
+  opacity: .7;
+  cursor: not-allowed;
+  pointer-events: none;
+  position: relative;
+}
+
+.btn--loading::after {
+  content: "";
+  display: inline-block;
+  width: 14px;
+  height: 14px;
+  border: 2px solid rgba(255,255,255,.3);
+  border-top-color: #fff;
+  border-radius: 50%;
+  animation: spin .6s linear infinite;
+  margin-left: .5rem;
+  vertical-align: middle;
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .btn--loading::after { animation: none; border-top-color: rgba(255,255,255,.5); }
+}
+
+/* -----------------------------------------------------------------
+   Responsive tweaks
+   ----------------------------------------------------------------- */
+@media (max-width: 360px) {
+  .rsvp-card { padding: 1.25rem 1rem; }
+  .pilihan-hadir { grid-template-columns: 1fr; }
+  .stepper__label { font-size: .55rem; }
+}
+
+@media (min-width: 480px) {
+  .rsvp-wrap { padding: 2rem 1.5rem 3rem; }
+  .rsvp-card { padding: 2rem 1.75rem; }
+}
