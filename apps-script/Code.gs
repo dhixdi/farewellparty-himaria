@@ -554,9 +554,10 @@ function sendInvitation(rowData) {
       return false;
     }
 
-    var id      = String(rowData.id);
+    var id      = String(rowData.id).trim();
     var nama    = String(rowData.nama || '');
-    var email   = String(rowData.email || '');
+    var email   = String(rowData.email || '').trim();
+    if (!id || !email) return false;
     var id8     = id.substring(0, 8);
 
     var siteUrl     = prop_('SITE_URL').replace(/\/$/, '');
@@ -581,24 +582,51 @@ function sendInvitation(rowData) {
       + '&location='+ calLoc
       + '&details=' + calDetails;
 
-    // Ambil QR code sebagai blob via UrlFetchApp
+    // Ambil QR code sebagai blob via UrlFetchApp (langsung getBlob, tanpa getAs/konversi)
     var qrSize = 250;
     var qrDataUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' + qrSize + 'x' + qrSize
       + '&data=' + encodeURIComponent(id)
       + '&ecc=M&margin=1&format=png';
 
-    var qrBlob = null;
-    var inlineImages = {};
+    var qrStatusCode  = 0;
+    var qrContentType = '';
+    var qrRawBytes    = 0;
+    var qrBlob        = null;
+    var inlineImages  = {};
+
     try {
       var qrResp = UrlFetchApp.fetch(qrDataUrl, { muteHttpExceptions: true });
-      if (qrResp.getResponseCode() === 200) {
-        // Eksplisit set content-type PNG agar Gmail/Outlook tidak salah baca
-        qrBlob = qrResp.getBlob()
-          .setContentType('image/png')
-          .setName('qr.png');
-        inlineImages['qr_code'] = qrBlob;
+      qrStatusCode = qrResp.getResponseCode();
+
+      // Baca Content-Type asli dari header HTTP sebelum setContentType
+      var respHeaders = qrResp.getHeaders() || {};
+      var headerCt = '';
+      var headerKeys = Object.keys(respHeaders);
+      for (var h = 0; h < headerKeys.length; h++) {
+        if (headerKeys[h].toLowerCase() === 'content-type') {
+          headerCt = String(respHeaders[headerKeys[h]] || '');
+          break;
+        }
       }
-    } catch (_) {
+
+      var rawBlob = qrResp.getBlob();
+      var blobCt = rawBlob ? String(rawBlob.getContentType() || '') : '';
+      qrContentType = String(headerCt || blobCt).trim();
+      var mimeOnly = qrContentType.split(';')[0].trim().toLowerCase();
+      var byteArr = rawBlob ? rawBlob.getBytes() : null;
+      qrRawBytes = byteArr ? byteArr.length : 0;
+
+      // Validasi: hanya embed <img> jika HTTP 200, Content-Type diawali "image/", dan >= 200 byte
+      if (qrStatusCode === 200 && mimeOnly.indexOf('image/') === 0 && qrRawBytes >= 200) {
+        qrBlob = rawBlob.setName('qr.png').setContentType(mimeOnly);
+        if (qrBlob.getBytes().length >= 200) {
+          inlineImages['qrcode'] = qrBlob;
+        } else {
+          qrBlob = null;
+        }
+      }
+    } catch (qrEx) {
+      qrContentType = qrContentType || ('error: ' + qrEx.message);
       qrBlob = null;
     }
 
@@ -606,12 +634,12 @@ function sendInvitation(rowData) {
     var venueEsc = escapeHtml_(venue);
     var addrEsc  = escapeHtml_(address);
 
-    // Blok QR: gambar atau kode teks
+    // Blok QR: gambar atau blok cadangan (kode pendek + tombol Tiket Digital)
     var qrBlock;
-    if (qrBlob) {
+    if (qrBlob && inlineImages['qrcode']) {
       qrBlock =
         '<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 0 8px">' +
-        '<img src="cid:qr_code" width="' + qrSize + '" height="' + qrSize + '" alt="QR Code Tiket" ' +
+        '<img src="cid:qrcode" width="' + qrSize + '" height="' + qrSize + '" alt="QR Code Tiket" ' +
         'style="display:block;border:4px solid #cfa957;border-radius:4px;background:#fff">' +
         '</td></tr>' +
         '<tr><td align="center" style="padding:0 0 8px;font-family:\'Courier New\',monospace;font-size:18px;letter-spacing:4px;color:#cfa957">' +
@@ -629,7 +657,7 @@ function sendInvitation(rowData) {
         '</div>' +
         '</td></tr>' +
         '<tr><td align="center" style="font-family:Georgia,serif;font-size:11px;color:#9b8c7a;padding-bottom:4px">' +
-        'Kode tiket — tunjukkan saat check-in' +
+        'Kode tiket — buka Tiket Digital di bawah untuk QR Code atau tunjukkan kode ini saat check-in' +
         '</td></tr></table>';
     }
 
@@ -741,14 +769,22 @@ function sendInvitation(rowData) {
     var plainBody = buildPlainTextEmail_(rowData, tiketUrl, mapsUrl);
 
     var mailOptions = {
-      name:      senderName,
-      htmlBody:  htmlBody,
-      body:      plainBody
+      name:     senderName,
+      htmlBody: htmlBody
     };
-    if (qrBlob) {
+    if (qrBlob && inlineImages['qrcode']) {
       mailOptions.inlineImages = inlineImages;
     }
 
+    var finalBlobBytes = qrBlob ? qrBlob.getBytes().length : 0;
+    Logger.log(
+      '[sendInvitation] QR URL=' + qrDataUrl +
+      ' | code=' + qrStatusCode +
+      ' | Content-Type=' + (qrContentType || '(kosong)') +
+      ' | blob.getBytes().length=' + finalBlobBytes +
+      ' | rawBytes=' + qrRawBytes +
+      ' | pakaiImg=' + Boolean(mailOptions.inlineImages)
+    );
     MailApp.sendEmail(email, 'Invitation Letter \u00B7 Unveiled Memories: One Last Night', plainBody, mailOptions);
     return true;
 
