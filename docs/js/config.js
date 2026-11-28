@@ -4,7 +4,7 @@
  */
 window.CONFIG = {
   // URL Web App Apps Script (isi setelah deploy, berakhiran /exec)
-  APPS_SCRIPT_URL: "ISI_SETELAH_DEPLOY",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyZFzXOXj7wYs1VmFRf3i5fz0_qh9e6a-RHPE8IafOzSIo1u4d126SxM_hfEmq_8Sha1g/exec",
 
   SITE_NAME: "Unveiled Memories: One Last Night",
 
