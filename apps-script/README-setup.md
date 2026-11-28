@@ -326,13 +326,54 @@ Jika `api.qrserver.com` tidak dapat dijangkau (misalnya koneksi lambat), `sendIn
 
 ---
 
-## Contoh Payload Fase Berikutnya
+## Tes R5: Scanner Check-in Panitia
 
-### Check-in (fase R5)
-```json
-{
-  "action": "checkin",
-  "id": "<uuid dari QR>",
-  "pin": "<COMMITTEE_PIN>"
-}
+> ⚠️ Pastikan sudah:
+> 1. Mengisi **`COMMITTEE_PIN`** di **Project Settings → Script Properties** (jangan pakai PIN lemah di hari H!).
+> 2. Menempel `Code.gs` terbaru, **Save**, lalu **Deploy → Manage deployments → Edit → New version → Deploy**.
+
+### Tes R5-A: Statistik & PIN via Console
+
+Buka `https://<USERNAME>.github.io/<REPO>/scanner.html` → F12 → Console:
+
+```js
+// 1) PIN salah → ditolak + tampil sisa percobaan
+api('stats', { pin: '0000' }).then(r => console.log('PIN salah:', r))
+
+// 2) PIN benar → mengembalikan sudah_checkin & total_hadir
+api('stats', { pin: 'PIN_KAMU' }).then(r => console.log('Stats:', r))
 ```
+
+### Tes R5-B: Endpoint Check-in (`checkin`)
+
+```js
+// Ganti dengan UUID peserta Hadir & PIN kamu
+var uuid = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
+var pin  = 'PIN_KAMU';
+
+// 1) Jika status_pembayaran = Menunggu → status PAYMENT_PENDING (belum tercatat)
+api('checkin', { id: uuid, pin: pin }).then(r => console.log('Check-in 1:', r))
+
+// 2) Override panitia (force: true) atau setelah pembayaran Terverifikasi → status VALID
+api('checkin', { id: uuid, pin: pin, force: true }).then(r => console.log('Override:', r))
+
+// 3) Scan ulang UUID yang sama → status ALREADY + waktu_text
+api('checkin', { id: uuid, pin: pin }).then(r => console.log('Ulang:', r))
+
+// 4) QR ngawur → status NOT_FOUND
+api('checkin', { id: 'bukan-uuid', pin: pin }).then(r => console.log('Ngawur:', r))
+```
+
+### Tes R5-C: Pencarian Manual (`search`)
+
+```js
+api('search', { q: 'an', pin: 'PIN_KAMU' }).then(r => console.log('Cari:', r))
+```
+
+**Harapan**: maks 5 hasil, hanya berisi `id`, `nama`, `departemen`, `rsvp`, `status_pembayaran`, `status_kehadiran`, `waktu_checkin`, `waktu_text` (tanpa email atau link bukti transfer).
+
+### Tes R5-D: Anti Race-Condition & Keamanan XSS
+
+1. **Dua HP scan bersamaan** (atau `Promise.all` 2x `api('checkin', { id, pin })` untuk peserta yang `Terverifikasi` dan belum check-in): hanya **1** yang menghasilkan `status: "VALID"`, sisanya `status: "ALREADY"`.
+2. **Nama berisi HTML** (mis. `<b>x</b>`): saat di-scan atau dicari manual di `scanner.html`, teks harus tampil apa adanya sebagai `<b>x</b>`, bukan huruf tebal.
+3. **Brute-force PIN**: coba masukkan PIN salah 10 kali berturut-turut → percobaan ke-10 mendapat `status: "LOCKED"` selama 5 menit (tercatat di tab `Log`).

@@ -3,9 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Scanner Check-in — Unveiled Memories</title>
+  <title>Scanner Check-in — Unveiled Memories: One Last Night</title>
 
-  <!-- noindex: halaman ini hanya untuk panitia -->
+  <!-- noindex: halaman ini khusus panitia dan tidak ditautkan dari halaman publik -->
   <meta name="robots" content="noindex, nofollow">
 
   <!-- Favicon SVG topeng -->
@@ -18,17 +18,202 @@
 
   <!-- Styles -->
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/scanner.css">
 </head>
-<body>
+<body class="scanner-page">
 
-  <div class="halaman-segera">
-    <div>
-      <h1>Scanner</h1>
-      <p>Segera hadir — halaman khusus panitia</p>
-    </div>
+  <!-- Ornamen latar masquerade -->
+  <div class="scanner-bg-ornament" aria-hidden="true">
+    <svg viewBox="0 0 400 240" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <path d="M28 104c40-44 92-52 140-28 12 8 56 8 64 0 48-24 100-16 140 28-8 56-52 96-108 84-24-4-40-24-48-40-8 20-24 36-48 40-56 12-100-28-108-84z" fill="currentColor" opacity=".07"/>
+      <ellipse cx="128" cy="120" rx="40" ry="24" fill="currentColor" opacity=".05"/>
+      <ellipse cx="272" cy="120" rx="40" ry="24" fill="currentColor" opacity=".05"/>
+    </svg>
   </div>
 
+  <main class="scanner-wrap" id="main">
+
+    <!-- ============================================================
+         LAYAR 1 — Masuk PIN Panitia
+    ============================================================ -->
+    <section id="screen-pin" aria-labelledby="pin-title">
+      <header class="scanner-header">
+        <p class="scanner-header__label">Panel Panitia &middot; HIMARIA 2026</p>
+        <h1 class="scanner-header__title" id="pin-title">Scanner Check-in</h1>
+        <p class="scanner-header__subtitle">Unveiled Memories: One Last Night</p>
+      </header>
+
+      <div class="scanner-card pin-card">
+        <div class="pin-card__icon" aria-hidden="true">
+          <svg width="48" height="30" viewBox="0 0 100 60" fill="none" stroke="#cfa957" stroke-width="2.5">
+            <path d="M7 26c10-11 23-13 35-7 3 2 14 2 16 0 12-6 25-4 35 7-2 14-13 24-27 21-6-1-10-6-12-10-2 5-6 9-12 10-14 3-25-7-27-21z" fill="#5a1426"/>
+            <ellipse cx="32" cy="30" rx="10" ry="6" fill="#0e0508"/>
+            <ellipse cx="68" cy="30" rx="10" ry="6" fill="#0e0508"/>
+          </svg>
+        </div>
+
+        <h2 class="pin-card__title">Akses Panitia</h2>
+        <p class="pin-card__desc">Masukkan PIN panitia untuk membuka pemindai QR dan daftar tamu.</p>
+
+        <form id="form-pin" novalidate>
+          <div class="pin-field">
+            <label class="scanner-label" for="input-pin">PIN Panitia</label>
+            <div class="pin-input-wrap">
+              <input
+                class="scanner-input"
+                type="password"
+                id="input-pin"
+                name="pin"
+                inputmode="numeric"
+                autocomplete="off"
+                maxlength="32"
+                placeholder="Masukkan PIN"
+                required
+              >
+              <button
+                type="button"
+                class="btn-icon"
+                id="btn-toggle-pin"
+                aria-label="Tampilkan PIN"
+                aria-pressed="false"
+              >Tampil</button>
+            </div>
+          </div>
+
+          <div class="pesan pesan--error pin-error" id="pin-error" role="alert" aria-live="polite" hidden></div>
+
+          <button type="submit" class="btn btn--blok" id="btn-pin-submit">
+            <span id="pin-submit-label">Masuk Scanner</span>
+          </button>
+        </form>
+      </div>
+    </section>
+
+    <!-- ============================================================
+         LAYAR 2 — Scanner & Check-in Panitia
+    ============================================================ -->
+    <section id="screen-scanner" hidden aria-label="Pemindai QR Check-in">
+
+      <!-- Top Bar: Penghitung Kehadiran & Keluar -->
+      <header class="scanner-topbar">
+        <div class="stats-box" aria-live="polite">
+          <span class="stats-box__label">Kehadiran</span>
+          <span class="stats-box__value">
+            Hadir <strong id="stat-hadir">0</strong> / <strong id="stat-total">0</strong>
+          </span>
+        </div>
+
+        <div class="topbar-actions">
+          <button
+            type="button"
+            class="btn-topbar"
+            id="btn-refresh-stats"
+            aria-label="Muat ulang jumlah kehadiran"
+            title="Muat ulang statistik"
+          >&#8635; Muat Ulang</button>
+          <button
+            type="button"
+            class="btn-topbar btn-topbar--keluar"
+            id="btn-logout"
+          >Keluar</button>
+        </div>
+      </header>
+
+      <!-- Kartu Kamera QR -->
+      <div class="scanner-card cam-card">
+        <div class="cam-bar">
+          <div class="cam-status-wrap">
+            <span class="cam-dot" id="cam-dot" aria-hidden="true"></span>
+            <span class="cam-status" id="cam-status">Menyiapkan kamera&hellip;</span>
+          </div>
+          <div class="cam-controls">
+            <button type="button" class="btn-chip" id="btn-cam-switch" hidden>Putar</button>
+            <button type="button" class="btn-chip" id="btn-cam-toggle">Jeda</button>
+          </div>
+        </div>
+
+        <div class="reader-box" id="reader-box">
+          <div id="reader"></div>
+
+          <!-- Placeholder jika kamera berhenti / error izin -->
+          <div class="cam-placeholder" id="cam-placeholder" hidden>
+            <p class="cam-placeholder__msg" id="cam-placeholder-msg">Kamera belum aktif.</p>
+            <button type="button" class="btn btn--kecil" id="btn-cam-retry">Aktifkan Kamera</button>
+          </div>
+
+          <!-- Overlay loading saat request check-in berjalan -->
+          <div class="scan-loading" id="scan-loading" hidden role="status" aria-live="polite">
+            <div class="spinner" aria-hidden="true"></div>
+            <span>Memeriksa tiket&hellip;</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Panel Hasil Besar Berwarna -->
+      <div
+        class="result-panel result-panel--idle"
+        id="result-panel"
+        role="region"
+        aria-live="assertive"
+        aria-label="Hasil pemindaian tiket"
+      >
+        <span class="result-panel__badge" id="res-badge">SIAP MEMINDAI</span>
+        <div class="result-panel__nama" id="res-nama">Arahkan kamera ke QR tamu</div>
+        <div class="result-panel__meta" id="res-meta">Pastikan kecerahan layar HP tamu cukup terang</div>
+        <div class="result-panel__detail" id="res-detail" hidden></div>
+
+        <!-- Tombol Override (khusus status PAYMENT_PENDING) -->
+        <div class="result-panel__override" id="res-override-wrap" hidden>
+          <p class="result-panel__override-note">
+            Pembayaran belum berstatus Terverifikasi. Pemindaian dijeda sementara agar Anda dapat memilih tindakan:
+          </p>
+          <div class="override-actions">
+            <button type="button" class="btn btn--override" id="btn-override-allow">
+              Tetap izinkan masuk
+            </button>
+            <button type="button" class="btn btn--outline btn--override-batal" id="btn-override-cancel">
+              Tolak / Scan Berikutnya
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Kartu Pencarian Manual -->
+      <div class="scanner-card search-card">
+        <h2 class="search-card__title">Cari Tamu Manual</h2>
+        <p class="search-card__desc">
+          Jika tamu lupa QR atau layar sulit dipindai, cari nama, email, atau 8 huruf awal kode tiket.
+        </p>
+
+        <form id="form-search" class="search-form" novalidate>
+          <label class="visually-hidden" for="input-search">Cari nama atau email tamu</label>
+          <input
+            class="scanner-input search-input"
+            type="search"
+            id="input-search"
+            name="q"
+            autocomplete="off"
+            placeholder="Ketik nama atau email (min. 2 huruf)&hellip;"
+          >
+          <button type="submit" class="btn btn--kecil search-btn" id="btn-search">Cari</button>
+        </form>
+
+        <p class="search-msg" id="search-msg" role="status" aria-live="polite" hidden></p>
+        <ul class="search-results" id="search-results" aria-label="Hasil pencarian tamu"></ul>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer class="scanner-footer">
+    <p>HIMARIA UGM &middot; Panel Check-in Panitia</p>
+  </footer>
+
+  <!-- Library html5-qrcode di-pin ke versi 2.3.8 dari jsDelivr -->
+  <script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
   <script src="js/config.js"></script>
   <script src="js/api.js"></script>
+  <script src="js/scanner.js"></script>
 </body>
 </html>

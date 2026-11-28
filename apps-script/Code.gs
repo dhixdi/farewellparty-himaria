@@ -38,6 +38,13 @@ var MAX_B64_LEN = 2621440;
 var RL_MAX    = 8;
 var RL_WINDOW = 300; // detik (5 menit)
 
+var UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+// Keamanan scanner panitia (R5)
+var PIN_MAX_FAIL       = 10;  // maks percobaan PIN salah
+var PIN_LOCK_SECONDS   = 300; // kunci 5 menit via CacheService
+var MAX_SEARCH_RESULTS = 5;   // maks hasil pencarian manual
+
 
 // ===================== ROUTER =====================
 
@@ -49,7 +56,7 @@ function doGet(e) {
     switch (action) {
       case 'ping':  return ok_({ msg: 'pong', ts: new Date().toISOString() });
       case 'guest': return handleGuest(params);
-      case 'stats': return handleStats(params);
+      case 'stats': return err_('Gunakan metode POST dengan PIN di body');
       default:      return err_('Aksi tidak dikenal');
     }
   } catch (ex) {
@@ -858,11 +865,11 @@ function handleGuest(params) {
   var id = typeof params.id === 'string' ? params.id.trim() : '';
 
   // Validasi format UUID
-  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+  if (!UUID_RE.test(id)) {
     return err_('ID tidak valid');
   }
 
-  var row = findReg_('id', id);
+  var row = findRegById_(id);
   if (!row) {
     return ok_({ ok: true, found: false, error: 'NOT_FOUND' });
   }
@@ -872,19 +879,288 @@ function handleGuest(params) {
   return ok_({ nama: String(row.nama || ''), hadir: hadir });
 }
 
-/** @stub — diimplementasikan di fase R5 */
+
+// ===================== HANDLER: SCANNER PANITIA (R5) =====================
+
+/**
+ * Check-in peserta via QR UUID atau pilih manual.
+ * Payload: { id, pin, force? }
+ * Status hasil: VALID | ALREADY | PAYMENT_PENDING | NOT_ATTENDING | NOT_FOUND | BAD_PIN | LOCKED
+ */
 function handleCheckin(body) {
-  return err_('Check-in belum aktif');
+  var rawId = typeof body.id === 'string' ? body.id.trim() : '';
+
+  var authErr = verifyPin_(body.pin, 'CHECKIN', rawId.slice(0, 64));
+  if (authErr) return authErr;
+
+  if (!rawId || !UUID_RE.test(rawId)) {
+    writeLog_('CHECKIN', rawId.slice(0, 64), 'NOT_FOUND', 'Format QR/ID tidak valid');
+    return err_('Tiket tidak ditemukan', { status: 'NOT_FOUND' });
+  }
+
+  var force = body.force === true;
+
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(15000)) {
+    writeLog_('CHECKIN', rawId, 'LOCK_FAIL', 'Server sibuk saat check-in');
+    return err_('Server sedang sibuk, silakan coba scan ulang', { status: 'ERROR' });
+  }
+
+  try {
+    var sheet = sheetReg_();
+    if (!sheet) {
+      writeLog_('CHECKIN', rawId, 'ERROR', 'Tab Registrasi tidak ditemukan');
+      return err_('Terjadi kesalahan pada server', { status: 'ERROR' });
+    }
+
+    var row = findRegById_(rawId);
+    if (!row) {
+      writeLog_('CHECKIN', rawId, 'NOT_FOUND', 'UUID tidak ditemukan di sheet');
+      return err_('Tiket tidak ditemukan', { status: 'NOT_FOUND' });
+    }
+
+    var nama       = String(row.nama || '');
+    var departemen = String(row.departemen || '');
+    var rsvp       = String(row.rsvp || '').trim();
+    var pembayaran = String(row.status_pembayaran || '').trim();
+    var kehadiran  = String(row.status_kehadiran || '').trim();
+
+    if (rsvp !== 'Hadir') {
+      writeLog_('CHECKIN', rawId, 'NOT_ATTENDING', nama + ' (rsvp=' + (rsvp || '-') + ')');
+      return err_('Tamu terdaftar dengan status Tidak Hadir', {
+        status:     'NOT_ATTENDING',
+        nama:       nama,
+        departemen: departemen
+      });
+    }
+
+    if (kehadiran === 'Hadir') {
+      var firstInfo = formatWaktuInfo_(row.waktu_checkin);
+      writeLog_('CHECKIN', rawId, 'ALREADY', nama + ' — sudah check-in (' + (firstInfo.text || '-') + ')');
+      return err_('Tamu sudah check-in sebelumnya', {
+        status:            'ALREADY',
+        nama:              nama,
+        departemen:        departemen,
+        waktu_checkin:     firstInfo.iso,
+        waktu_text:        firstInfo.text,
+        status_pembayaran: pembayaran
+      });
+    }
+
+    var isVerified = pembayaran === 'Terverifikasi';
+    if (!isVerified && !force) {
+      writeLog_('CHECKIN', rawId, 'PAYMENT_PENDING', nama + ' (pembayaran=' + (pembayaran || 'kosong') + ')');
+      return err_('Pembayaran belum terverifikasi', {
+        status:            'PAYMENT_PENDING',
+        nama:              nama,
+        departemen:        departemen,
+        status_pembayaran: pembayaran || 'Menunggu'
+      });
+    }
+
+    var now = new Date();
+    var nowInfo = formatWaktuInfo_(now);
+
+    // Tulis status_kehadiran dan waktu_checkin sekaligus secara atomik
+    sheet.getRange(row._row, colReg_('status_kehadiran'), 1, 2).setValues([['Hadir', now]]);
+
+    var override = !isVerified && force;
+    if (override) {
+      var prevNote = String(row.catatan || '').trim();
+      var overrideNote = '[Override check-in ' + nowInfo.text + ': status_pembayaran=' + (pembayaran || 'Menunggu') + ']';
+      var nextNote = prevNote ? (prevNote + ' | ' + overrideNote) : overrideNote;
+      sheet.getRange(row._row, colReg_('catatan')).setValue(sanitize_(nextNote));
+    }
+
+    SpreadsheetApp.flush();
+
+    writeLog_(
+      'CHECKIN',
+      rawId,
+      override ? 'VALID_OVERRIDE' : 'VALID',
+      nama + ' (' + departemen + ')' + (override ? ' — override pembayaran: ' + (pembayaran || 'Menunggu') : '')
+    );
+
+    return ok_({
+      status:            'VALID',
+      nama:              nama,
+      departemen:        departemen,
+      waktu_checkin:     nowInfo.iso,
+      waktu_text:        nowInfo.text,
+      status_pembayaran: pembayaran,
+      override:          override
+    });
+  } finally {
+    lock.releaseLock();
+  }
 }
 
-/** @stub — diimplementasikan di fase R5 */
+/**
+ * Pencarian manual tamu berdasarkan nama, email, atau awalan UUID.
+ * Payload: { q, pin } — maks 5 hasil, tanpa membocorkan email/bukti transfer.
+ */
 function handleSearch(body) {
-  return err_('Pencarian belum aktif');
+  var authErr = verifyPin_(body.pin, 'SEARCH', '');
+  if (authErr) return authErr;
+
+  var q = typeof body.q === 'string' ? body.q.trim().toLowerCase() : '';
+  if (q.length < 2) {
+    return err_('Masukkan minimal 2 karakter untuk mencari');
+  }
+
+  var all = allReg_();
+  var results = [];
+
+  for (var i = 0; i < all.length; i++) {
+    var r     = all[i];
+    var nama  = String(r.nama || '');
+    var email = String(r.email || '');
+    var id    = String(r.id || '');
+
+    if (
+      nama.toLowerCase().indexOf(q) !== -1 ||
+      email.toLowerCase().indexOf(q) !== -1 ||
+      id.toLowerCase().indexOf(q) === 0
+    ) {
+      var waktuInfo = formatWaktuInfo_(r.waktu_checkin);
+      results.push({
+        id:                id,
+        nama:              nama,
+        departemen:        String(r.departemen || ''),
+        rsvp:              String(r.rsvp || ''),
+        status_pembayaran: String(r.status_pembayaran || ''),
+        status_kehadiran:  String(r.status_kehadiran || ''),
+        waktu_checkin:     waktuInfo.iso,
+        waktu_text:        waktuInfo.text
+      });
+      if (results.length >= MAX_SEARCH_RESULTS) break;
+    }
+  }
+
+  return ok_({ results: results });
 }
 
-/** @stub — diimplementasikan di fase R5 */
-function handleStats(params) {
-  return err_('Statistik belum aktif');
+/**
+ * Statistik ringkas kehadiran untuk panel panitia.
+ * Payload: { pin }
+ */
+function handleStats(body) {
+  var authErr = verifyPin_(body.pin, 'STATS', '');
+  if (authErr) return authErr;
+
+  var all = allReg_();
+  var totalHadir = 0;
+  var sudahCheckin = 0;
+
+  for (var i = 0; i < all.length; i++) {
+    if (String(all[i].rsvp || '').trim() === 'Hadir') {
+      totalHadir++;
+      if (String(all[i].status_kehadiran || '').trim() === 'Hadir') {
+        sudahCheckin++;
+      }
+    }
+  }
+
+  return ok_({
+    sudah_checkin: sudahCheckin,
+    total_hadir:   totalHadir,
+    belum_checkin: totalHadir - sudahCheckin,
+    ts:            new Date().toISOString()
+  });
+}
+
+
+// ---- Helper keamanan PIN & waktu check-in (R5) ----
+
+function constantTimeEqual_(a, b) {
+  var s1 = String(a || '');
+  var s2 = String(b || '');
+  var maxLen = Math.max(s1.length, s2.length);
+  var diff = s1.length ^ s2.length;
+
+  for (var i = 0; i < maxLen; i++) {
+    var c1 = i < s1.length ? s1.charCodeAt(i) : 0;
+    var c2 = i < s2.length ? s2.charCodeAt(i) : 0;
+    diff |= (c1 ^ c2);
+  }
+
+  return diff === 0 && s1.length > 0;
+}
+
+function verifyPin_(rawPin, aksi, idForLog) {
+  var expected = prop_('COMMITTEE_PIN').trim();
+  if (!expected) {
+    writeLog_(aksi, idForLog || '', 'ERROR', 'COMMITTEE_PIN belum diatur');
+    return err_('PIN panitia belum dikonfigurasi di Script Properties', { status: 'CONFIG_ERROR' });
+  }
+
+  var cache = CacheService.getScriptCache();
+  var lockedUntil = Number(cache.get('pin_locked_until') || 0);
+  if (lockedUntil > Date.now()) {
+    var rem = Math.max(1, Math.ceil((lockedUntil - Date.now()) / 1000));
+    writeLog_(aksi, idForLog || '', 'LOCKED', 'Terkunci sisa ' + rem + ' dtk');
+    return err_(
+      'Terlalu banyak percobaan PIN salah. Coba lagi dalam ' + Math.ceil(rem / 60) + ' menit',
+      { status: 'LOCKED', retryAfter: rem }
+    );
+  }
+
+  var provided = (typeof rawPin === 'string' || typeof rawPin === 'number')
+    ? String(rawPin).trim()
+    : '';
+
+  if (!constantTimeEqual_(provided, expected)) {
+    var fails = (parseInt(cache.get('pin_fail_count'), 10) || 0) + 1;
+    if (fails >= PIN_MAX_FAIL) {
+      var until = Date.now() + PIN_LOCK_SECONDS * 1000;
+      cache.put('pin_locked_until', String(until), PIN_LOCK_SECONDS);
+      cache.remove('pin_fail_count');
+      writeLog_(aksi, idForLog || '', 'LOCKED', 'PIN salah ke-' + fails + ', dikunci 5 menit');
+      return err_(
+        'Terlalu banyak percobaan PIN salah. Scanner dikunci selama 5 menit',
+        { status: 'LOCKED', retryAfter: PIN_LOCK_SECONDS }
+      );
+    }
+
+    cache.put('pin_fail_count', String(fails), PIN_LOCK_SECONDS);
+    var left = PIN_MAX_FAIL - fails;
+    writeLog_(aksi, idForLog || '', 'BAD_PIN', 'Percobaan salah ' + fails + '/' + PIN_MAX_FAIL);
+    return err_('PIN salah (sisa percobaan: ' + left + ')', {
+      status:       'BAD_PIN',
+      attemptsLeft: left
+    });
+  }
+
+  try {
+    if (cache.get('pin_fail_count')) cache.remove('pin_fail_count');
+  } catch (_) {}
+
+  return null;
+}
+
+function findRegById_(id) {
+  var target = String(id || '').trim().toLowerCase();
+  if (!target) return null;
+  var all = allReg_();
+  for (var i = 0; i < all.length; i++) {
+    if (String(all[i].id || '').trim().toLowerCase() === target) {
+      return all[i];
+    }
+  }
+  return null;
+}
+
+function formatWaktuInfo_(val) {
+  if (!val) return { iso: '', text: '' };
+  var dt = val instanceof Date ? val : new Date(val);
+  if (!isNaN(dt.getTime())) {
+    return {
+      iso:  dt.toISOString(),
+      text: Utilities.formatDate(dt, 'Asia/Jakarta', 'dd/MM HH:mm:ss') + ' WIB'
+    };
+  }
+  var raw = String(val).trim();
+  return { iso: raw, text: raw };
 }
 
 
@@ -900,9 +1176,15 @@ function ok_(data) {
     .setMimeType(ContentService.MimeType.JSON);
 }
 
-function err_(msg) {
+function err_(msg, extra) {
+  var payload = { ok: false, error: String(msg) };
+  if (extra && typeof extra === 'object') {
+    for (var k in extra) {
+      if (extra.hasOwnProperty(k)) payload[k] = extra[k];
+    }
+  }
   return ContentService
-    .createTextOutput(JSON.stringify({ ok: false, error: String(msg) }))
+    .createTextOutput(JSON.stringify(payload))
     .setMimeType(ContentService.MimeType.JSON);
 }
 
