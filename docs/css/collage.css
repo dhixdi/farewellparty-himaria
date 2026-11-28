@@ -2,6 +2,11 @@
    collage.css — Kolase foto 3D zoom-in saat scroll (T1)
    ========================================================== */
 
+/* Pastikan overflow-x: clip tidak mematahkan position: sticky */
+html, body {
+  overflow-x: clip;
+}
+
 /* ---------- Preloader ---------- */
 .preloader {
   position: fixed;
@@ -58,7 +63,7 @@
   height: 100svh;
   overflow: hidden;
   background: radial-gradient(ellipse at 50% 35%, var(--marun) 0%, var(--marun-gelap) 40%, var(--hitam) 100%);
-  perspective: 900px;
+  perspective: 800px;
   perspective-origin: 50% 50%;
 }
 
@@ -70,7 +75,7 @@
   pointer-events: none;
   z-index: 10;
   background:
-    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(14,5,8,0.65) 100%);
+    radial-gradient(ellipse at 50% 50%, transparent 55%, rgba(14,5,8,0.6) 100%);
 }
 
 /* ---------- Scene container (3D space) ---------- */
@@ -86,8 +91,14 @@
   left: 50%;
   top: 50%;
   transform-style: preserve-3d;
-  will-change: transform, opacity, filter;
+  will-change: transform, opacity;
   transition: none; /* dikontrol JS */
+}
+
+.item-kartu-judul,
+.item-foto,
+.item-hiasan {
+  pointer-events: none;
 }
 
 /* ---------- Kartu Judul ---------- */
@@ -233,7 +244,7 @@
 
 /* ---------- Undangan Bersegel ---------- */
 .item-bersegel {
-  width: min(72vw, 300px);
+  width: min(88vw, 420px);
   transform: translate(-50%, -50%);
   display: flex;
   flex-direction: column;
@@ -246,9 +257,15 @@
 .bersegel-amplop {
   width: 100%;
   border: 1px solid var(--emas-sedang);
-  background: linear-gradient(160deg, rgba(90,20,38,0.5), rgba(14,5,8,0.8));
-  padding: 2rem 1.5rem 1.5rem;
+  background: linear-gradient(160deg, rgba(90,20,38,0.92), rgba(14,5,8,0.96));
+  box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 36px rgba(207,169,87,0.14);
+  padding: clamp(2.5rem, 7vw, 3.75rem) clamp(1.75rem, 5vw, 2.5rem);
   position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.25rem;
 }
 
 .bersegel-amplop::before {
@@ -257,17 +274,17 @@
   top: 0; left: 0; right: 0;
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--emas), transparent);
-  opacity: 0.6;
+  opacity: 0.75;
 }
 
 .bersegel-teks {
   font-family: var(--font-label);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-size: clamp(0.9rem, 2.8vw, 1.15rem);
+  letter-spacing: 0.2em;
   color: var(--emas);
-  opacity: 0.7;
+  opacity: 0.88;
   text-transform: uppercase;
-  margin-bottom: 1rem;
+  margin: 0;
 }
 
 /* Tombol "Buka Undangan" (segel lilin — stub) */
@@ -275,11 +292,12 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.75rem;
   cursor: pointer;
   border: none;
   background: none;
-  padding: 0;
+  padding: 0.5rem;
+  margin: 0 auto;
   opacity: 0;
   pointer-events: none;
   transform: scale(0.85);
@@ -293,22 +311,22 @@
 }
 
 .segel-lilin {
-  width: 64px;
+  width: clamp(84px, 22vw, 104px);
   height: auto;
-  filter: drop-shadow(0 0 8px rgba(207,169,87,0.4));
+  filter: drop-shadow(0 0 10px rgba(207,169,87,0.45));
   transition: filter 0.3s ease, transform 0.3s ease;
 }
 
 #btn-buka-undangan:hover .segel-lilin,
 #btn-buka-undangan:focus-visible .segel-lilin {
-  filter: drop-shadow(0 0 16px rgba(207,169,87,0.7));
+  filter: drop-shadow(0 0 18px rgba(207,169,87,0.75));
   transform: scale(1.07);
 }
 
 .segel-label {
   font-family: var(--font-label);
-  font-size: 0.75rem;
-  letter-spacing: 0.18em;
+  font-size: clamp(0.85rem, 2.6vw, 1rem);
+  letter-spacing: 0.2em;
   color: var(--emas);
   text-transform: uppercase;
 }

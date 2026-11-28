@@ -5,13 +5,18 @@
   'use strict';
 
   /* ── Konstanta ──────────────────────────────────────────── */
-  const TOTAL_KEDALAMAN = 750; // px; harus >= z terdalam foto (700) + margin
-  const LERP_FAKTOR     = 0.08;
-  const BLUR_MAKS       = 8;   // px
-  const PERSPEKTIF      = 900; // px (harus sama dengan CSS)
+  const DEPTH_MULT      = 1.8;  // rentang kedalaman foto -100..-700 => -180..-1260 px
+  const BERSEGEL_Z      = -1680;
+  const TOTAL_KEDALAMAN = Math.abs(BERSEGEL_Z); // 1680 px (selaras CSS perspective 800px)
+  const HIDE_BEYOND_Z   = 520;  // sembunyikan saat sudah melewati bidang fokus jauh ke depan
+  const FADE_OUT_START  = 140;  // mulai memudar setelah melewati bidang fokus
+  const P_CLEAR_AKHIR   = 0.80; // mulai bersihkan semua foto agar akhir bebas bayangan
+  const P_CLEAR_SELESAI = 0.90; // pada 90% progres, hanya undangan bersegel yang tampil
+  const LERP_FAKTOR     = 0.10;
+  const BLUR_MAKS       = 7;    // px
   const P_KARTU_HILANG  = 0.12;
   const P_BUKA_TAMPIL   = 0.97;
-  const P_DEKAT_FOKUS   = 0.08; // effectiveZ / TOTAL_KEDALAMAN threshold caption
+  const JARAK_CAP_FOKUS = 120;  // px dari bidang fokus untuk menampilkan caption
 
   /* ── Hiasan (topeng SVG statis) ─────────────────────────── */
   const HIASAN = [
@@ -34,51 +39,14 @@
     </svg>`;
   }
 
-  /* ── SVG segel lilin ────────────────────────────────────── */
-  function buatSvgSegel() {
-    return `<svg class="segel-lilin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
-      <circle cx="40" cy="40" r="34" fill="#5a1426" stroke="#cfa957" stroke-width="1.5"/>
-      <circle cx="40" cy="40" r="26" fill="#3b0b17" stroke="rgba(207,169,87,0.4)" stroke-width="1"/>
-      <!-- topeng mini -->
-      <path d="M18 40c10-10 24-11 35-6 2 1 14 1 17 0 11-5 25-4 35 6-2 13-14 23-27 20-6-1-10-5-11-10-2 5-6 9-11 10-13 3-25-7-27-20z"
-            fill="#5a1426" stroke="#cfa957" stroke-width="1.5"
-            transform="scale(0.46) translate(14,20)"/>
-      <!-- percikan -->
-      <line x1="40" y1="4" x2="40" y2="10" stroke="#cfa957" stroke-width="1.5" opacity="0.6"/>
-      <line x1="60" y1="10" x2="56" y2="14" stroke="#cfa957" stroke-width="1.5" opacity="0.4"/>
-      <line x1="20" y1="10" x2="24" y2="14" stroke="#cfa957" stroke-width="1.5" opacity="0.4"/>
-    </svg>`;
-  }
-
-  /* ── SVG filigree (ornamen garis emas) ──────────────────── */
-  function buatSvgFiligree() {
-    return `<svg class="kartu-judul-filigree" viewBox="0 0 200 18" fill="none" aria-hidden="true">
-      <line x1="0" y1="9" x2="70" y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
-      <circle cx="80"  cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
-      <circle cx="90"  cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
-      <circle cx="100" cy="9" r="5"   fill="#cfa957" opacity="0.5"/>
-      <circle cx="110" cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
-      <circle cx="120" cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
-      <line x1="130" y1="9" x2="200" y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
-    </svg>`;
-  }
-
-  /* ── Placeholder foto ───────────────────────────────────── */
-  function buatPlaceholder(label) {
-    return `<div class="foto-placeholder">
-      ${buatSvgTopeng('')}
-      <span>${label}</span>
-    </div>`;
-  }
-
   /* ── Referensi DOM ──────────────────────────────────────── */
   const preloader      = document.getElementById('preloader');
-  const stage          = document.getElementById('kolase-stage');
   const scene          = document.getElementById('kolase-scene');
   const wrapper        = document.getElementById('kolase-wrapper');
   const petunjuk       = document.getElementById('petunjuk-scroll');
   const btnLewati      = document.getElementById('btn-lewati');
   const btnBuka        = document.getElementById('btn-buka-undangan');
+  const btnBukaReduced = document.getElementById('btn-buka-undangan-reduced');
   const kartuJudul     = document.getElementById('item-kartu-judul');
   const bersegel       = document.getElementById('item-bersegel');
 
@@ -89,11 +57,19 @@
   let sudahScroll = false;
   let items       = []; // { el, zScene, isFoto, isBersegel, isKartu }
 
+  /* ── Handler Buka Undangan (stub — T2 yang isi) ─────────── */
+  function bukaUndanganStub() {
+    const url = new URL(window.location.href);
+    url.searchParams.set('buka', '1');
+    window.location.href = url.href;
+  }
+
   /* ============================================================
      Reduced-motion: galeri vertikal sederhana
      ============================================================ */
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     buatGaleriReduced();
+    if (btnBukaReduced) btnBukaReduced.addEventListener('click', bukaUndanganStub);
     sembunyikanPreloader();
     return; // hentikan sisa JS
   }
@@ -149,11 +125,12 @@
 
       items.push({
         el,
-        zScene: p.z,
+        zScene: p.z * DEPTH_MULT,
         xVw: p.x,
         yVh: p.y,
         rot: p.rot || 0,
         isFoto: true,
+        isLastCenter: (i === photos.length - 1 && p.x === 0 && p.y === 0),
         hasCaption: !!p.caption,
       });
     });
@@ -165,79 +142,116 @@
       el.style.width = h.w + 'vw';
       el.innerHTML   = buatSvgTopeng('');
       scene.appendChild(el);
-      items.push({ el, zScene: h.z, xVw: h.x, yVh: h.y, rot: h.rot || 0, isHiasan: true });
+      items.push({ el, zScene: h.z * DEPTH_MULT, xVw: h.x, yVh: h.y, rot: h.rot || 0, isHiasan: true });
     });
 
     // Undangan bersegel (sudah ada di HTML)
     if (bersegel) {
-      items.push({ el: bersegel, zScene: -750, xVw: 0, yVh: 0, rot: 0, isBersegel: true });
+      items.push({ el: bersegel, zScene: BERSEGEL_Z, xVw: 0, yVh: 0, rot: 0, isBersegel: true });
     }
+  }
+
+  /* ============================================================
+     Hitung progres scroll (0..1) & maxScroll
+     ============================================================ */
+  function hitungScroll() {
+    const wrapperH  = wrapper ? wrapper.offsetHeight : window.innerHeight * 6;
+    const viewH     = window.innerHeight;
+    const maxScroll = Math.max(0, wrapperH - viewH);
+    const p         = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    return { p, maxScroll };
   }
 
   /* ============================================================
      Loop animasi (rAF + lerp)
      ============================================================ */
   function gerak() {
-    const diff = targetCamZ - currentCamZ;
-    currentCamZ += diff * LERP_FAKTOR;
+    let diff = targetCamZ - currentCamZ;
+    if (Math.abs(diff) <= 0.3) {
+      currentCamZ = targetCamZ;
+      diff = 0;
+    } else {
+      currentCamZ += diff * LERP_FAKTOR;
+    }
 
-    // Hitung progres (0–1)
-    const wrapperH = wrapper ? wrapper.offsetHeight : window.innerHeight * 6;
-    const viewH    = window.innerHeight;
-    const maxScroll = wrapperH - viewH;
-    const p = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
+    // Progres kamera yang sudah ter-lerp (0..1)
+    const p = Math.min(1, Math.max(0, -currentCamZ / TOTAL_KEDALAMAN));
+    const endClear = p <= P_CLEAR_AKHIR
+      ? 1
+      : Math.max(0, 1 - (p - P_CLEAR_AKHIR) / (P_CLEAR_SELESAI - P_CLEAR_AKHIR));
 
     // Update setiap item
     items.forEach(function (item) {
+      // Kamera maju ke arah -Z (currentCamZ negatif => effectiveZ naik positif => ZOOM IN)
       const effectiveZ = item.zScene - currentCamZ;
+      const maxZ = item.isLastCenter ? 220 : HIDE_BEYOND_Z;
 
-      // Sembunyikan jika sudah melewati kamera (muncul dari belakang)
-      if (effectiveZ > 80) {
+      // Sembunyikan jika sudah melewati kamera atau kolase sudah selesai dibersihkan di akhir
+      if (effectiveZ > maxZ || (!item.isBersegel && p >= P_CLEAR_SELESAI)) {
+        item.el.style.opacity = '0';
         item.el.style.visibility = 'hidden';
         return;
       }
-      item.el.style.visibility = '';
 
-      // Posisi
+      // Posisi 3D
       const xVw = item.xVw || 0;
       const yVh = item.yVh || 0;
-      const rot  = item.rot  || 0;
+      const rot = item.rot || 0;
       item.el.style.transform =
         'translate(-50%, -50%) ' +
-        'translate3d(' + xVw + 'vw, ' + yVh + 'vh, ' + effectiveZ + 'px) ' +
+        'translate3d(' + xVw + 'vw, ' + yVh + 'vh, ' + effectiveZ.toFixed(2) + 'px) ' +
         'rotateZ(' + rot + 'deg)';
 
-      // Blur berdasarkan jarak
-      const jarak   = Math.abs(effectiveZ);
-      const blurPx  = Math.min(BLUR_MAKS, (jarak / TOTAL_KEDALAMAN) * BLUR_MAKS * 1.6);
+      // Blur hanya untuk item di kejauhan (effectiveZ < 0); item dekat/melewati tetap tajam
+      const jarak = Math.abs(effectiveZ);
+      const blurPx = (item.isHiasan || effectiveZ >= 0)
+        ? 0
+        : Math.min(BLUR_MAKS, (jarak / TOTAL_KEDALAMAN) * BLUR_MAKS * 1.9);
       item.el.style.filter = blurPx > 0.3 ? 'blur(' + blurPx.toFixed(2) + 'px)' : '';
 
-      // Opacity: item jauh lebih transparan; item melewati kamera (effectiveZ > 0) makin menghilang
+      // Opacity: jauh redup, di fokus = 1, lewat fokus memudar halus
       let opac = 1;
-      if (effectiveZ > 0) {
-        opac = Math.max(0, 1 - effectiveZ / 80);
-      } else {
-        opac = Math.min(1, Math.max(0.15, 1 - jarak / TOTAL_KEDALAMAN));
+      const fadeStart = item.isLastCenter ? 60 : FADE_OUT_START;
+      if (effectiveZ > fadeStart) {
+        opac = Math.max(0, 1 - (effectiveZ - fadeStart) / (maxZ - fadeStart));
+      } else if (effectiveZ < 0) {
+        if (item.isBersegel) {
+          opac = effectiveZ < -420 ? 0.12 : Math.min(1, 0.12 + 0.88 * (1 + effectiveZ / 420));
+        } else {
+          opac = Math.min(1, Math.max(0.15, 1 - jarak / TOTAL_KEDALAMAN));
+        }
       }
-      item.el.style.opacity = opac.toFixed(3);
 
-      // Kartu judul: fade-out saat p > P_KARTU_HILANG
-      if (item.isKartu) {
-        const fade = Math.max(0, 1 - (p - P_KARTU_HILANG) / 0.08);
-        item.el.style.opacity = Math.min(opac, fade).toFixed(3);
+      // Bersihkan seluruh foto & hiasan sebelum undangan bersegel tiba (bebas bayangan)
+      if (!item.isBersegel) {
+        opac *= endClear;
       }
+
+      // Kartu judul: membesar dan memudar setelah P_KARTU_HILANG (12%)
+      if (item.isKartu) {
+        const fadeKartu = p <= P_KARTU_HILANG
+          ? 1
+          : Math.max(0, 1 - (p - P_KARTU_HILANG) / 0.12);
+        opac = Math.min(opac, fadeKartu);
+      }
+
+      if (opac <= 0.005) {
+        item.el.style.opacity = '0';
+        item.el.style.visibility = 'hidden';
+        return;
+      }
+
+      item.el.style.visibility = '';
+      item.el.style.opacity = opac.toFixed(3);
 
       // Caption dekat fokus
       if (item.isFoto && item.hasCaption) {
-        const rasioDekat = jarak / TOTAL_KEDALAMAN;
-        if (rasioDekat < P_DEKAT_FOKUS) {
+        if (jarak < JARAK_CAP_FOKUS) {
           item.el.classList.add('dekat');
         } else {
           item.el.classList.remove('dekat');
         }
       }
-
-      // Bersegel: periksa di luar loop dengan p
     });
 
     // Tombol Buka Undangan
@@ -249,8 +263,8 @@
       }
     }
 
-    // Hentikan jika hampir diam (hemat baterai)
-    if (Math.abs(diff) > 0.5) {
+    // Hentikan loop saat sudah tepat di target
+    if (diff !== 0) {
       rafId = requestAnimationFrame(gerak);
     } else {
       rafId = null;
@@ -267,11 +281,7 @@
      Event listeners
      ============================================================ */
   window.addEventListener('scroll', function () {
-    const wrapperH  = wrapper ? wrapper.offsetHeight : window.innerHeight * 6;
-    const viewH     = window.innerHeight;
-    const maxScroll = wrapperH - viewH;
-    const p         = maxScroll > 0 ? Math.min(1, Math.max(0, window.scrollY / maxScroll)) : 0;
-
+    const { p } = hitungScroll();
     targetCamZ = -(p * TOTAL_KEDALAMAN);
     mulaiRaf();
 
@@ -290,30 +300,15 @@
     }
   });
 
-  // Tombol Lewati → scroll ke undangan bersegel
+  // Tombol Lewati → langsung ke ujung bawah wrapper (undangan bersegel fokus)
   if (btnLewati) {
     btnLewati.addEventListener('click', function () {
-      const target = document.getElementById('undangan-bersegel');
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        // Fallback: scroll ke 97% dari halaman
-        const wrapperH  = wrapper ? wrapper.offsetHeight : window.innerHeight * 6;
-        const viewH     = window.innerHeight;
-        window.scrollTo({ top: (wrapperH - viewH) * 0.97, behavior: 'smooth' });
-      }
+      const { maxScroll } = hitungScroll();
+      window.scrollTo({ top: maxScroll, behavior: 'smooth' });
     });
   }
 
-  // Tombol Buka Undangan (stub — T2 yang isi)
-  if (btnBuka) {
-    btnBuka.addEventListener('click', function () {
-      // T2 akan mengganti ini dengan membuka shell undangan
-      const url = new URL(window.location.href);
-      url.searchParams.set('buka', '1');
-      window.location.href = url.href;
-    });
-  }
+  if (btnBuka) btnBuka.addEventListener('click', bukaUndanganStub);
 
   /* ============================================================
      Dukungan ?buka=1 (untuk kompatibilitas T2 mendatang)
@@ -362,10 +357,12 @@
     const reduced = document.getElementById('kolase-reduced');
     if (!reduced) return;
 
+    const bersegelReduced = reduced.querySelector('.reduced-bersegel');
     const photos = (window.CONFIG && CONFIG.PHOTOS) ? CONFIG.PHOTOS : [];
     photos.forEach(function (p, i) {
       const wrap = document.createElement('div');
       wrap.className = 'reduced-foto';
+      wrap.style.aspectRatio = p.ratio;
 
       const img = document.createElement('img');
       img.src     = 'img/kolase/' + p.file;
@@ -376,7 +373,11 @@
         wrap.innerHTML = buatPlaceholder('Foto ' + nomor);
       };
       wrap.appendChild(img);
-      reduced.appendChild(wrap);
+      if (bersegelReduced) {
+        reduced.insertBefore(wrap, bersegelReduced);
+      } else {
+        reduced.appendChild(wrap);
+      }
     });
   }
 
@@ -385,7 +386,14 @@
      ============================================================ */
   function init() {
     buatScene();
-    mulaiRaf();
+    const { p } = hitungScroll();
+    targetCamZ = -(p * TOTAL_KEDALAMAN);
+    currentCamZ = targetCamZ;
+    if (window.scrollY > 10 && petunjuk) {
+      sudahScroll = true;
+      petunjuk.classList.add('sembunyi');
+    }
+    gerak();
     tungguSiap();
   }
 
