@@ -38,6 +38,10 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 5. **Ganti seluruh isinya** dengan isi file `apps-script/appsscript.json` dari repo.
 6. Simpan (**Ctrl+S**).
 
+> ℹ️ **Catatan izin Drive:** `oauthScopes` di `appsscript.json` harus memakai scope
+> `https://www.googleapis.com/auth/drive` penuh (bukan `drive.file`) karena folder
+> tujuan bukti transfer dibuat secara manual oleh pemilik di Google Drive, bukan dibuat oleh script.
+
 ---
 
 ## 4. Isi Script Properties
@@ -49,7 +53,7 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 | Property | Isi | Keterangan |
 |---|---|---|
 | `COMMITTEE_PIN` | Contoh: `1234` | PIN untuk scanner panitia. **Ganti sebelum hari H!** |
-| `DRIVE_FOLDER_ID` | ID folder Google Drive | Buat folder baru di Drive → salin ID dari URL (`drive.google.com/drive/folders/`**`ID_INI`**) |
+| `DRIVE_FOLDER_ID` | ID folder Google Drive | Buat folder baru di Drive → salin ID dari URL |
 | `SITE_URL` | `https://USERNAME.github.io/REPO` | URL GitHub Pages kamu, **tanpa slash di akhir** |
 | `EVENT_NAME` | `Farewell Party HIMARIA 2026` | |
 | `EVENT_DATE_TEXT` | `Sabtu, 19 Desember 2026` | |
@@ -63,9 +67,6 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 
 4. Klik **Save script properties**.
 
-> ⚠️ **Jangan masukkan nilai-nilai ini ke repo atau frontend.** Property ini hanya
-> tersimpan di server Google dan hanya bisa dibaca oleh script.
-
 ---
 
 ## 5. Jalankan setup()
@@ -73,15 +74,8 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 1. Kembali ke **Editor** (ikon `< >`).
 2. Di dropdown fungsi (di atas), pilih **`setup`**.
 3. Klik **▶ Run**.
-4. Saat diminta izin:
-   - Klik **Review permissions** → pilih akun Google kamu.
-   - Jika muncul peringatan "This app isn't verified":
-     klik **Advanced** → **Go to (nama project) (unsafe)**.
-   - Klik **Allow**.
+4. Saat diminta izin: klik **Review permissions** → pilih akun Google → Allow.
 5. Tunggu sampai muncul dialog **"✅ Setup selesai!"**.
-6. Buka Spreadsheet: harus ada dua tab:
-   - **Registrasi** — 12 kolom header, baris 1 dibekukan, dropdown di kolom `status_pembayaran` dan `status_kehadiran`.
-   - **Log** — 5 kolom header, baris 1 dibekukan.
 
 ---
 
@@ -90,9 +84,9 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 1. Di Apps Script Editor, klik **Deploy → New deployment**.
 2. Klik ⚙️ di samping "Select type" → pilih **Web app**.
 3. Isi:
-   - **Description**: `v1 — R1 kerangka + ping`
-   - **Execute as**: **Me** (agar script bisa akses Spreadsheet dan Drive kamu)
-   - **Who has access**: **Anyone** (agar frontend bisa memanggil tanpa login)
+   - **Description**: `v2 — R2 endpoint RSVP`
+   - **Execute as**: **Me**
+   - **Who has access**: **Anyone**
 4. Klik **Deploy**.
 5. Salin **Web app URL** (berakhiran `/exec`).
 
@@ -100,104 +94,136 @@ untuk undangan digital **Unveiled Memories: One Last Night**.
 
 ## 7. Tempel URL di config.js
 
-Buka `docs/js/config.js` di repo, ganti:
-
+Buka `docs/js/config.js`, ganti:
 ```js
 APPS_SCRIPT_URL: "ISI_SETELAH_DEPLOY",
 ```
-
-menjadi:
-
-```js
-APPS_SCRIPT_URL: "https://script.google.com/macros/s/XXXXXXX/exec",
-```
-
-(pakai URL yang kamu salin di langkah 6)
+menjadi URL yang kamu salin di langkah 6.
 
 ---
 
 ## 8. Tes
 
 ### Tes 1: Buka URL /exec di browser
-Tempel URL Web App di browser. Harus muncul:
-```json
-{"ok":true,"msg":"pong","ts":"2026-..."}
-```
+Harus muncul: `{"ok":true,"msg":"pong","ts":"..."}`
 
-Kalau muncul halaman error HTML, periksa:
-- Deploy sudah "Anyone"?
-- Sudah deploy **versi baru** setelah edit kode?
-
-### Tes 2: Ping dari halaman web
-1. Buka situs (GitHub Pages atau `localhost`) di browser.
-2. Buka DevTools Console (F12).
-3. Ketik:
+### Tes 2: Ping dari Console
 ```js
 api('ping').then(r => console.log(r))
 ```
-4. Harus muncul `{ok: true, msg: "pong", ts: "..."}` **tanpa error CORS**.
-
-Kalau ada error CORS:
-- Pastikan **tidak ada header kustom** di fetch (sudah dihandle oleh `api.js`).
-- Pastikan deploy "Anyone", bukan "Anyone with Google Account".
-
-### Tes 3: Cek tidak ada secret di repo
-Cari di seluruh repo:
-```bash
-grep -ri "PIN\|SECRET\|COMMITTEE\|FOLDER_ID" docs/ apps-script/Code.gs
-```
-Harus **tidak ada** nilai PIN atau folder ID yang tertulis langsung.
 
 ---
 
 ## ⚠️ Penting: Tiap Ubah Kode, Deploy Versi Baru
 
-Setiap kali `Code.gs` diubah, perubahan **tidak otomatis aktif** di Web App.
-
-Langkah:
 1. Simpan kode (**Ctrl+S**).
 2. **Deploy → Manage deployments**.
-3. Klik ✏️ (edit) pada deployment yang aktif.
+3. Klik ✏️ (edit) pada deployment aktif.
 4. Di dropdown **Version**, pilih **New version**.
 5. Klik **Deploy**.
 
-> Jika lupa langkah ini, Web App masih memakai kode versi lama!
+---
+
+## Tes R2: Endpoint RSVP
+
+> ⚠️ Pastikan sudah deploy **versi baru** setelah menempel Code.gs terbaru!
+
+### Tes R2-A: RSVP tidak hadir
+Buka situs di browser → F12 → Console → tempel:
+```js
+api('rsvp', {
+  nama: 'Ani Lestari',
+  email: 'ani@mail.ugm.ac.id',
+  departemen: 'PI',
+  hadir: 'tidak',
+  hp: '',
+  t: Date.now() - 10000,
+  requestId: 'test-1'
+}).then(r => console.log(r))
+```
+**Harapan**: `{ok: true, status: "declined", emailSent: false}`.
+Cek Spreadsheet: baris baru, `rsvp = Tidak Hadir`, `status_kehadiran = -`.
+
+### Tes R2-B: RSVP hadir (dengan JPEG dummy 1×1 px)
+```js
+var TINY_JPEG = '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AKwA//9k=';
+
+api('rsvp', {
+  nama: 'Budi Santoso',
+  email: 'budi@mail.ugm.ac.id',
+  departemen: 'KOMINFO',
+  hadir: 'ya',
+  bukti: { mime: 'image/jpeg', data: TINY_JPEG },
+  hp: '',
+  t: Date.now() - 10000,
+  requestId: 'test-2'
+}).then(r => console.log(r))
+```
+**Harapan**: `{ok: true, status: "registered", emailSent: false}`.
+Cek Spreadsheet: `rsvp = Hadir`, `bukti_transfer` = link Drive. Cek Drive folder: file ada.
+
+### Tes R2-C: Email duplikat (sudah hadir)
+Jalankan Tes R2-B lagi dengan email sama (`requestId: 'test-3'`).
+**Harapan**: `{ok: false, error: "Email ini sudah terdaftar sebagai peserta hadir"}`.
+Tidak ada baris baru di Sheet dan file sementara di Drive otomatis masuk Trash.
+
+### Tes R2-D: Validasi ditolak (nama kosong, email ngawur, mime .exe, file kebesaran)
+```js
+// Nama kosong → error "Nama harus antara 2 sampai 60 karakter"
+api('rsvp', { nama:'', email:'x@x.com', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000 }).then(r=>console.log('nama kosong:', r))
+
+// Email ngawur → error "Format email tidak valid"
+api('rsvp', { nama:'Test User', email:'bukan-email', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000 }).then(r=>console.log('email ngawur:', r))
+
+// Departemen palsu → error "Departemen tidak valid"
+api('rsvp', { nama:'Test User', email:'t@t.com', departemen:'PALSU', hadir:'tidak', hp:'', t:Date.now()-10000 }).then(r=>console.log('dept palsu:', r))
+
+// Mime bukan gambar / .exe (atau byte EXE berlabel image/jpeg) → ditolak
+api('rsvp', {
+  nama:'Test User', email:'exe@test.com', departemen:'PI', hadir:'ya',
+  bukti:{ mime:'application/x-msdownload', data:'TVqQAAMAAAA=' },
+  hp:'', t:Date.now()-10000
+}).then(r=>console.log('mime exe:', r))
+
+api('rsvp', {
+  nama:'Test User', email:'spoof@test.com', departemen:'PI', hadir:'ya',
+  bukti:{ mime:'image/jpeg', data:'TVqQAAMAAAAEAAAA//8AALg=' },
+  hp:'', t:Date.now()-10000
+}).then(r=>console.log('spoof exe:', r))
+
+// File kebesaran (> ~2,5 MB base64) → error "Ukuran file terlalu besar (maks ~2 MB)"
+api('rsvp', {
+  nama:'Test User', email:'big@test.com', departemen:'PI', hadir:'ya',
+  bukti:{ mime:'image/jpeg', data: TINY_JPEG + 'A'.repeat(2700000) },
+  hp:'', t:Date.now()-10000
+}).then(r=>console.log('file besar:', r))
+```
+
+### Tes R2-E: Cegah formula injection
+```js
+// 1) "=1+1" langsung ditolak validasi nama (tidak masuk sel sama sekali)
+api('rsvp', { nama:'=1+1', email:'formula1@test.com', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000 }).then(r=>console.log('=1+1:', r))
+
+// 2) Nama berawalan "-" (valid di regex nama) masuk sel dengan awalan apostrof "'", bukan formula
+api('rsvp', { nama:'-Ani Test', email:'formula2@test.com', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000 }).then(r=>console.log('-Ani:', r))
+```
+Cek Spreadsheet: `=1+1` tidak masuk sheet, dan `-Ani Test` tersimpan sebagai teks `'-Ani Test` (bukan formula).
+
+### Tes R2-F: Dua pengiriman bersamaan (LockService)
+```js
+Promise.all([
+  api('rsvp', { nama:'Race Satu', email:'race@mail.ugm.ac.id', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000, requestId:'r1' }),
+  api('rsvp', { nama:'Race Dua',  email:'race@mail.ugm.ac.id', departemen:'PI', hadir:'tidak', hp:'', t:Date.now()-10000, requestId:'r2' })
+]).then(res => console.log(res))
+```
+**Harapan**: satu sukses (`ok: true`), satu ditolak (`ok: false`), di Sheet hanya ada **1 baris** untuk `race@mail.ugm.ac.id`.
+
+### Tes R2-G: Respons tidak membocorkan data tamu lain
+Pastikan respons hanya berisi `{ok, status, emailSent}` atau `{ok: false, error}` (tanpa daftar tamu, email lain, PIN, atau stack trace).
 
 ---
 
-## Contoh Payload untuk Tes Fase Selanjutnya
-
-### RSVP hadir (fase R2)
-```json
-{
-  "action": "rsvp",
-  "nama": "Budi Santoso",
-  "email": "budi@mail.ugm.ac.id",
-  "departemen": "KOMINFO",
-  "hadir": "ya",
-  "bukti": {
-    "mime": "image/jpeg",
-    "data": "<base64>"
-  },
-  "hp": "",
-  "t": 1700000000000,
-  "requestId": "req-abc123"
-}
-```
-
-### RSVP tidak hadir (fase R2)
-```json
-{
-  "action": "rsvp",
-  "nama": "Ani Lestari",
-  "email": "ani@mail.ugm.ac.id",
-  "departemen": "PI",
-  "hadir": "tidak",
-  "hp": "",
-  "t": 1700000000000,
-  "requestId": "req-def456"
-}
-```
+## Contoh Payload Fase Berikutnya
 
 ### Check-in (fase R5)
 ```json
