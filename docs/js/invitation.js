@@ -27,9 +27,10 @@
   /* ── State ──────────────────────────────────────────────── */
   var tabs           = [];
   var sections       = [];
-  var sudahInitMenu  = false;
-  var sedangMembuka  = false;
-  var tabSaatIni     = '';
+  var sudahInitMenu      = false;
+  var sudahMuatAcaraPeta = false;
+  var sedangMembuka      = false;
+  var tabSaatIni         = '';
 
   function isReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -209,9 +210,108 @@
     }
   }
 
+  function setTeks(id, teks) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = teks || '';
+  }
+
+  var HARI_ID  = ['Minggu', 'Senin', 'Selasa', 'Rabu', 'Kamis', 'Jumat', 'Sabtu'];
+  var BULAN_ID = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+
+  /* ── Format & urai waktu ISO ke zona Asia/Jakarta (WIB) ─── */
+  function keWIB(isoString) {
+    var ms = Date.parse(isoString);
+    return isNaN(ms) ? null : new Date(ms + 7 * 3600000);
+  }
+
+  function formatWIBBasic(isoString) {
+    var wib = keWIB(isoString);
+    if (!wib) return '';
+    var p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+    return (
+      String(wib.getUTCFullYear()) +
+      p2(wib.getUTCMonth() + 1) +
+      p2(wib.getUTCDate()) +
+      'T' +
+      p2(wib.getUTCHours()) +
+      p2(wib.getUTCMinutes()) +
+      p2(wib.getUTCSeconds())
+    );
+  }
+
+  /* ── Isi teks section Event & Maps dari CONFIG (T4) ─────── */
+  function muatKontenAcaraPeta() {
+    if (sudahMuatAcaraPeta) return;
+    var cfg = window.CONFIG;
+    if (!cfg || !cfg.EVENT) return;
+    sudahMuatAcaraPeta = true;
+
+    var ev = cfg.EVENT;
+    var siteName = cfg.SITE_NAME || '';
+
+    // Section Event — tata letak ringkas sesuai referensi
+    setTeks('event-nama', ev.name);
+
+    var wibMulai = keWIB(ev.startISO);
+    if (wibMulai) {
+      setTeks('event-hari', HARI_ID[wibMulai.getUTCDay()]);
+      setTeks('event-tanggal-angka', String(wibMulai.getUTCDate()));
+      setTeks('event-bulan', BULAN_ID[wibMulai.getUTCMonth()]);
+      setTeks('event-tahun', String(wibMulai.getUTCFullYear()));
+    }
+
+    setTeks('event-waktu', ev.gateOpenText ? 'Open Gate ' + ev.gateOpenText + ' s.d. Selesai' : '');
+    setTeks('event-tempat', ev.venue);
+    setTeks('event-alamat', ev.address);
+    setTeks('event-tema', ev.theme);
+
+    // Tautan Google Calendar
+    var btnCalGoogle = document.getElementById('btn-cal-google');
+    if (btnCalGoogle) {
+      var startBasic = formatWIBBasic(ev.startISO) || '20261219T173000';
+      var endBasic   = formatWIBBasic(ev.endISO)   || '20261219T220000';
+      var calTitle   = (ev.name || 'Farewell Party HIMARIA 2026') + (siteName ? ' - ' + siteName : '');
+      var calLoc     = [ev.venue, ev.address].filter(Boolean).join(', ');
+      var calDetails = 'Tema: ' + (ev.theme || 'Masquerade') + '\nOpen gate: ' + (ev.gateOpenText || '17.30 WIB');
+
+      btnCalGoogle.href =
+        'https://calendar.google.com/calendar/render?action=TEMPLATE' +
+        '&text=' + encodeURIComponent(calTitle) +
+        '&dates=' + startBasic + '/' + endBasic +
+        '&ctz=Asia/Jakarta' +
+        '&location=' + encodeURIComponent(calLoc) +
+        '&details=' + encodeURIComponent(calDetails);
+    }
+
+    // Section Maps — venue, embed lazy-load, & tombol arah
+    setTeks('maps-venue', ev.venue);
+    setTeks('maps-address', ev.address);
+
+    var lat = isFinite(Number(ev.lat)) ? Number(ev.lat) : -7.780007;
+    var lng = isFinite(Number(ev.lng)) ? Number(ev.lng) : 110.37645;
+    var koor = lat + ',' + lng;
+
+    var elIframe = document.getElementById('maps-iframe');
+    if (elIframe) {
+      elIframe.title = 'Peta lokasi ' + (ev.venue || 'acara');
+      elIframe.src = 'https://www.google.com/maps?q=' + koor + '&z=16&output=embed';
+    }
+
+    var btnGoogleMaps = document.getElementById('btn-maps-google');
+    if (btnGoogleMaps) {
+      btnGoogleMaps.href = 'https://www.google.com/maps/dir/?api=1&destination=' + koor;
+    }
+
+    var btnAppleMaps = document.getElementById('btn-maps-apple');
+    if (btnAppleMaps) {
+      btnAppleMaps.href = 'https://maps.apple.com/?daddr=' + koor;
+    }
+  }
+
   /* ── Tampilkan shell undangan ────────────────────────────── */
   function tampilkanShell(pakaiHash) {
     muatKontenPembuka();
+    muatKontenAcaraPeta();
     if (preloader) preloader.hidden = true;
     if (kolaseWrapper) kolaseWrapper.hidden = true;
     if (kolaseReduced) kolaseReduced.hidden = true;
