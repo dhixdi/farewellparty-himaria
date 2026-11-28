@@ -1,0 +1,2 @@
+File audio BGM belum disediakan.
+Taruh file bgm.mp3 di folder ini.

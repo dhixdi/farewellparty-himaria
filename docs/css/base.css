@@ -1,0 +1,376 @@
+/* ==========================================================
+   base.css — Variabel, reset, tipografi, utilitas, dan
+   komponen bertema masquerade.
+   ========================================================== */
+
+/* ---------- Google Fonts (preconnect di HTML) ---------- */
+/* Cinzel Decorative 700, Cormorant Garamond 400/600/italic */
+
+/* ---------- Custom Properties ---------- */
+:root {
+  /* Palet utama (4.1) */
+  --marun:   #5a1426;
+  --hitam:   #0e0508;
+  --emas:    #cfa957;
+  --perak:   #bfc3cc;
+
+  /* Turunan */
+  --marun-gelap: #3b0b17;
+  --teks:        #ecdfd6;
+  --emas-redup:  rgba(207, 169, 87, 0.25);
+  --emas-sedang: rgba(207, 169, 87, 0.5);
+
+  /* Tipografi */
+  --font-judul: "Cinzel Decorative", Georgia, serif;
+  --font-label: "Cinzel", Georgia, serif;
+  --font-teks:  "Cormorant Garamond", Georgia, serif;
+
+  /* Layout */
+  --maks-lebar: 480px;
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-top:    env(safe-area-inset-top, 0px);
+
+  color-scheme: dark;
+  box-sizing: border-box;
+}
+
+/* ---------- Reset ---------- */
+*, *::before, *::after {
+  box-sizing: inherit;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scroll-behavior: smooth;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  min-height: 100svh;
+  margin: 0;
+  background: var(--hitam);
+  color: var(--teks);
+  font: 400 1.125rem/1.7 var(--font-teks);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  overflow-x: hidden;
+}
+
+img, svg, video {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+
+a {
+  color: var(--emas);
+  text-decoration: none;
+}
+a:hover { text-decoration: underline; }
+a:focus-visible,
+button:focus-visible {
+  outline: 2px solid var(--perak);
+  outline-offset: 4px;
+}
+
+ul, ol { list-style: none; }
+
+/* ---------- Tipografi ---------- */
+h1, h2, h3 {
+  font-family: var(--font-judul);
+  font-weight: 700;
+  color: var(--emas);
+  line-height: 1.2;
+}
+
+h1 { font-size: clamp(2rem, 8vw, 3.5rem); letter-spacing: 0.06em; }
+h2 { font-size: clamp(1.5rem, 5vw, 2.2rem); margin-bottom: 1rem; }
+h3 { font-size: clamp(1.1rem, 3.5vw, 1.4rem); font-family: var(--font-label); }
+
+.teks-perak  { color: var(--perak); }
+.teks-emas   { color: var(--emas); }
+
+/* ---------- Utilitas ---------- */
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  padding: 0; margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: var(--maks-lebar);
+  margin: 0 auto;
+  padding: 0 1.25rem;
+}
+
+/* ---------- Shell undangan (kolom tengah) ---------- */
+.shell {
+  position: relative;
+  width: 100%;
+  max-width: var(--maks-lebar);
+  margin: 0 auto;
+  min-height: 100svh;
+}
+
+/* Latar dekoratif di desktop */
+@media (min-width: 520px) {
+  body.halaman-undangan {
+    background:
+      radial-gradient(ellipse at 20% 30%, var(--marun-gelap) 0%, transparent 50%),
+      radial-gradient(ellipse at 80% 70%, var(--marun-gelap) 0%, transparent 50%),
+      var(--hitam);
+  }
+}
+
+/* ---------- Section ---------- */
+.section {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 4rem 1.5rem;
+  text-align: center;
+  position: relative;
+}
+
+/* ---------- Kartu ---------- */
+.kartu {
+  border: 1px solid var(--emas-sedang);
+  background: linear-gradient(160deg, rgba(90, 20, 38, 0.55), rgba(14, 5, 8, 0.6));
+  padding: 2rem 1.5rem;
+  border-radius: 2px;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
+}
+
+/* ---------- Tombol ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.85rem 2rem;
+  min-height: 44px;        /* tap target */
+  min-width: 44px;
+  font: 600 1.1rem var(--font-teks);
+  color: var(--hitam);
+  background: var(--emas);
+  border: 1px solid var(--emas);
+  border-radius: 2px;
+  cursor: pointer;
+  text-decoration: none;
+  transition: background 0.3s, color 0.3s;
+  -webkit-tap-highlight-color: transparent;
+}
+.btn:hover,
+.btn:focus-visible {
+  background: transparent;
+  color: var(--emas);
+}
+
+.btn--outline {
+  background: transparent;
+  color: var(--emas);
+}
+.btn--outline:hover,
+.btn--outline:focus-visible {
+  background: var(--emas);
+  color: var(--hitam);
+}
+
+.btn--kecil {
+  padding: 0.6rem 1.2rem;
+  font-size: 0.95rem;
+}
+
+/* Tombol dinonaktifkan */
+.btn[disabled],
+.btn.disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+/* ---------- Bingkai ornamen (placeholder, akan diisi SVG di fase T) ---------- */
+.bingkai {
+  position: relative;
+  border: 1px solid var(--emas-redup);
+}
+
+/* ---------- Definition list (detail acara, dll.) ---------- */
+.dl-acara {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.75rem 1.25rem;
+  text-align: left;
+}
+.dl-acara dt {
+  color: var(--emas);
+  font-weight: 600;
+}
+.dl-acara dd {
+  margin: 0;
+}
+
+/* ---------- Swatches (dresscode) ---------- */
+.swatches {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  flex-wrap: wrap;
+}
+.swatch {
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 2px solid var(--emas);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.swatch-label {
+  font-size: 0.75rem;
+  color: var(--perak);
+  margin-top: 0.25rem;
+  text-align: center;
+}
+
+/* ---------- Placeholder foto ---------- */
+.placeholder-foto {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: linear-gradient(135deg, var(--marun-gelap), var(--hitam));
+  border: 1px dashed var(--emas-sedang);
+  color: var(--emas);
+  font-family: var(--font-label);
+  font-size: 0.9rem;
+  aspect-ratio: var(--rasio, 3/2);
+  width: 100%;
+}
+.placeholder-foto .nomor {
+  font-size: 1.5rem;
+  opacity: 0.7;
+}
+
+/* ---------- Form ---------- */
+.form-group {
+  margin-bottom: 1.25rem;
+  text-align: left;
+}
+.form-group label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--emas);
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+.form-group input,
+.form-group select,
+.form-group textarea {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  font: inherit;
+  font-size: 1rem;
+  color: var(--teks);
+  background: rgba(14, 5, 8, 0.8);
+  border: 1px solid var(--emas-sedang);
+  border-radius: 2px;
+  transition: border-color 0.2s;
+}
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+  outline: none;
+  border-color: var(--emas);
+}
+.form-group .catatan {
+  display: block;
+  margin-top: 0.3rem;
+  font-size: 0.85rem;
+  color: var(--perak);
+}
+
+/* ---------- Pesan error/sukses ---------- */
+.pesan {
+  padding: 0.75rem 1rem;
+  border-radius: 2px;
+  font-size: 0.95rem;
+}
+.pesan--error {
+  background: rgba(248, 113, 113, 0.15);
+  border: 1px solid #f87171;
+  color: #fca5a5;
+}
+.pesan--sukses {
+  background: rgba(74, 222, 128, 0.15);
+  border: 1px solid #4ade80;
+  color: #86efac;
+}
+.pesan--info {
+  background: rgba(207, 169, 87, 0.12);
+  border: 1px solid var(--emas-sedang);
+  color: var(--emas);
+}
+
+/* ---------- Footer ---------- */
+.footer {
+  padding: 2rem 1.5rem;
+  text-align: center;
+  color: var(--perak);
+  font-size: 0.9rem;
+  border-top: 1px solid var(--emas-redup);
+}
+
+/* ---------- Animasi reveal (akan dipakai di fase T) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+.reveal.terlihat {
+  opacity: 1;
+  transform: none;
+}
+
+/* ---------- Reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+  .reveal {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* ---------- Halaman kerangka (Fase 1) ---------- */
+.halaman-segera {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+  text-align: center;
+  padding: 2rem;
+  background:
+    radial-gradient(ellipse at 50% 30%, var(--marun) 0%, var(--marun-gelap) 40%, var(--hitam) 100%);
+}
+.halaman-segera h1 {
+  margin-bottom: 1rem;
+}
+.halaman-segera p {
+  color: var(--perak);
+  font-style: italic;
+  font-size: 1.25rem;
+}

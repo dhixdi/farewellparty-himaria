@@ -1,0 +1,23 @@
+PANDUAN FOTO KOLASE
+===================
+
+Taruh 10 foto di folder ini dengan nama persis:
+
+  kolase-01.jpg
+  kolase-02.jpg
+  kolase-03.jpg
+  kolase-04.jpg
+  kolase-05.jpg
+  kolase-06.jpg
+  kolase-07.jpg
+  kolase-08.jpg
+  kolase-09.jpg
+  kolase-10.jpg
+
+Urutan 01 sampai 10 = urutan kronologis (foto pertama = awal tahun).
+
+Anjuran:
+- Format: .jpg (atau .webp/.png, tapi ubah ekstensi di config.js)
+- Lebar maksimal: ±1280 px
+- Ukuran: ±200–400 KB per foto
+- Rasio: boleh bervariasi (landscape, portrait, square)

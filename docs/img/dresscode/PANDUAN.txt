@@ -1,0 +1,24 @@
+PANDUAN FOTO DRESSCODE
+======================
+
+Taruh foto contoh dresscode dengan nama persis:
+
+  Pria (jas / tuxedo):
+    dresscode-pria-01.jpg
+    dresscode-pria-02.jpg
+    dresscode-pria-03.jpg
+
+  Wanita (gaun / evening dress):
+    dresscode-wanita-01.jpg
+    dresscode-wanita-02.jpg
+    dresscode-wanita-03.jpg
+
+  Topeng masquerade:
+    dresscode-topeng-01.jpg
+    dresscode-topeng-02.jpg
+
+Anjuran:
+- Format: .jpg
+- Lebar maksimal: ±1280 px
+- Ukuran: ±200–400 KB per foto
+- Rasio: portrait atau square lebih cocok

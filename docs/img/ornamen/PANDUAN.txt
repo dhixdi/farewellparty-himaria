@@ -1,0 +1,6 @@
+PANDUAN ORNAMEN
+===============
+
+Folder ini berisi SVG ornamen buatan agent (filigree, topeng, dsb.).
+File akan dibuat secara otomatis pada fase-fase selanjutnya.
+Kamu tidak perlu menaruh apa pun di sini secara manual.
