@@ -312,6 +312,7 @@
   function tampilkanShell(pakaiHash) {
     muatKontenPembuka();
     muatKontenAcaraPeta();
+    if (window.Countdown) Countdown.mulai();
     if (preloader) preloader.hidden = true;
     if (kolaseWrapper) kolaseWrapper.hidden = true;
     if (kolaseReduced) kolaseReduced.hidden = true;
