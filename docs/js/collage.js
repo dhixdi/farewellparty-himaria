@@ -65,11 +65,11 @@
   let sudahScroll = false;
   let items       = []; // { el, zScene, isFoto, isBersegel, isKartu }
 
-  /* ── Handler Buka Undangan (stub — T2 yang isi) ─────────── */
-  function bukaUndanganStub() {
-    const url = new URL(window.location.href);
-    url.searchParams.set('buka', '1');
-    window.location.href = url.href;
+  /* ============================================================
+     Lewati kolase jika parameter ?buka=1 aktif (dikontrol T2)
+     ============================================================ */
+  if (new URLSearchParams(window.location.search).get('buka') === '1') {
+    return;
   }
 
   /* ============================================================
@@ -77,7 +77,6 @@
      ============================================================ */
   if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
     buatGaleriReduced();
-    if (btnBukaReduced) btnBukaReduced.addEventListener('click', bukaUndanganStub);
     sembunyikanPreloader();
     return; // hentikan sisa JS
   }
@@ -264,11 +263,9 @@
 
     // Tombol Buka Undangan
     if (btnBuka) {
-      if (p >= P_BUKA_TAMPIL) {
-        btnBuka.classList.add('tampil');
-      } else {
-        btnBuka.classList.remove('tampil');
-      }
+      const siapBuka = p >= P_BUKA_TAMPIL;
+      btnBuka.classList.toggle('tampil', siapBuka);
+      btnBuka.tabIndex = siapBuka ? 0 : -1;
     }
 
     // Hentikan loop saat sudah tepat di target
@@ -280,6 +277,7 @@
   }
 
   function mulaiRaf() {
+    if (wrapper && wrapper.hidden) return;
     if (!rafId) {
       rafId = requestAnimationFrame(gerak);
     }
@@ -289,6 +287,7 @@
      Event listeners
      ============================================================ */
   window.addEventListener('scroll', function () {
+    if (wrapper && wrapper.hidden) return;
     const { p } = hitungScroll();
     targetCamZ = -(p * TOTAL_KEDALAMAN);
     mulaiRaf();
@@ -301,7 +300,7 @@
   }, { passive: true });
 
   document.addEventListener('visibilitychange', function () {
-    if (document.hidden) {
+    if (document.hidden || (wrapper && wrapper.hidden)) {
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
     } else {
       mulaiRaf();
@@ -314,15 +313,6 @@
       const { maxScroll } = hitungScroll();
       window.scrollTo({ top: maxScroll, behavior: 'smooth' });
     });
-  }
-
-  if (btnBuka) btnBuka.addEventListener('click', bukaUndanganStub);
-
-  /* ============================================================
-     Dukungan ?buka=1 (untuk kompatibilitas T2 mendatang)
-     ============================================================ */
-  if (new URLSearchParams(window.location.search).get('buka') === '1') {
-    // T2 akan mengambil alih di sini; sementara abaikan
   }
 
   /* ============================================================

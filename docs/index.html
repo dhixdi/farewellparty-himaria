@@ -23,6 +23,7 @@
   <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/collage.css?v=3">
+  <link rel="stylesheet" href="css/invitation.css?v=1">
 </head>
 <body>
 
@@ -83,11 +84,12 @@
 
       <!-- (b,c) Foto + Hiasan dibangun oleh collage.js -->
 
-      <!-- (d) Undangan Bersegel — z=-750 -->
+      <!-- (d) Undangan Bersegel — z=-1680 -->
       <div id="item-bersegel" class="kolase-item item-bersegel">
         <div class="bersegel-amplop">
+          <div class="bersegel-lipatan" aria-hidden="true"></div>
           <p class="bersegel-teks">Undangan Khusus</p>
-          <button id="btn-buka-undangan" type="button" aria-label="Buka undangan">
+          <button id="btn-buka-undangan" type="button" tabindex="-1" aria-label="Buka undangan">
             <svg class="segel-lilin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
               <circle cx="40" cy="40" r="34" fill="#5a1426" stroke="#cfa957" stroke-width="1.5"/>
               <circle cx="40" cy="40" r="27" fill="#3b0b17" stroke="rgba(207,169,87,0.4)" stroke-width="1"/>
@@ -145,10 +147,199 @@
   Lewati &darr;
 </button>
 
+<!-- Tirai transisi (segel pecah → tirai terbuka → undangan) -->
+<div id="tirai-transisi" class="tirai-transisi" hidden aria-hidden="true">
+  <div class="tirai-panel tirai-kiri"></div>
+  <div class="tirai-panel tirai-kanan"></div>
+</div>
+
+<!-- Shell Undangan (kolom 480px) -->
+<main id="shell-undangan" class="shell-undangan" hidden aria-label="Undangan Farewell Party HIMARIA 2026">
+
+  <!-- 1. Opening -->
+  <section id="opening" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <svg class="section-topeng" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
+        <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
+        <ellipse cx="95"  cy="82" rx="30" ry="17" fill="#0e0508"/>
+        <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
+        <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
+        <circle cx="150" cy="16" r="4" fill="#cfa957"/>
+      </svg>
+      <p class="section-eyebrow">Opening</p>
+      <h2>Unveiled Memories</h2>
+      <p class="section-sub">One Last Night · Farewell Party HIMARIA 2026</p>
+    </div>
+  </section>
+
+  <!-- 2. Invitation -->
+  <section id="invitation" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">Invitation</p>
+      <h2>Every Ending Holds a Story</h2>
+      <p class="section-sub">Bagian surat undangan (diisi pada tahap T3).</p>
+    </div>
+  </section>
+
+  <!-- 3. Event -->
+  <section id="event" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">Event</p>
+      <h2>Waktu &amp; Susunan Acara</h2>
+      <p class="section-sub">Detail jadwal malam penghargaan &amp; simpan ke kalender (tahap T4).</p>
+    </div>
+  </section>
+
+  <!-- 4. RSVP -->
+  <section id="rsvp" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">RSVP</p>
+      <h2>Hitung Mundur &amp; Konfirmasi</h2>
+      <p class="section-sub">Countdown menuju malam terakhir &amp; tautan konfirmasi (tahap T5).</p>
+    </div>
+  </section>
+
+  <!-- 5. Maps -->
+  <section id="maps" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">Maps</p>
+      <h2>Lokasi Acara</h2>
+      <p class="section-sub">Peta Ballroom Sagan Heritage Hotel Yogyakarta &amp; petunjuk arah (tahap T4).</p>
+    </div>
+  </section>
+
+  <!-- 6. Dresscode -->
+  <section id="dresscode" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">Dresscode</p>
+      <h2>Busana &amp; Topeng</h2>
+      <p class="section-sub">Palet warna marun, hitam, emas, perak &amp; inspirasi busana (tahap T6).</p>
+    </div>
+  </section>
+
+  <!-- 7. Thanks -->
+  <section id="thanks" class="section">
+    <div class="section-bingkai reveal">
+      <div class="bingkai-sudut" aria-hidden="true"></div>
+      <p class="section-eyebrow">Thanks</p>
+      <h2>Sampai Jumpa di Malam Terakhir</h2>
+      <p class="section-sub">Ucapan terima kasih panitia &amp; narahubung (tahap T6).</p>
+      <footer class="footer">
+        <p>HIMARIA UGM &middot; Kabinet Arkapranata</p>
+      </footer>
+    </div>
+  </section>
+
+</main><!-- /shell-undangan -->
+
+<!-- Kontrol Musik (kanan bawah di atas menu) -->
+<div id="musik-kontrol" class="musik-kontrol" aria-label="Kontrol musik">
+  <button id="btn-musik-mute" class="musik-btn" type="button" aria-label="Bisukan musik" aria-pressed="false">
+    <!-- Ikon Volume Aktif -->
+    <svg class="ikon-mute-on" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.2"/>
+      <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+      <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+    </svg>
+    <!-- Ikon Volume Bisukan -->
+    <svg class="ikon-mute-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" style="display:none" aria-hidden="true">
+      <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5" fill="currentColor" fill-opacity="0.15"/>
+      <line x1="22" y1="9" x2="16" y2="15"/>
+      <line x1="16" y1="9" x2="22" y2="15"/>
+    </svg>
+  </button>
+
+  <button id="btn-musik-play" class="musik-btn" type="button" aria-label="Putar musik" aria-pressed="false">
+    <!-- Ikon Play -->
+    <svg class="ikon-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
+      <polygon points="7 4 20 12 7 20 7 4"/>
+    </svg>
+    <!-- Ikon Pause -->
+    <svg class="ikon-pause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" style="display:none" aria-hidden="true">
+      <rect x="6" y="4" width="4" height="16" rx="1"/>
+      <rect x="14" y="4" width="4" height="16" rx="1"/>
+    </svg>
+  </button>
+
+  <button id="musik-petunjuk" class="musik-petunjuk" type="button">Ketuk &#9654; untuk musik</button>
+</div>
+
+<!-- Menu Bawah Tetap (7 tab SVG inline) -->
+<nav id="menu-bawah" class="menu-bawah" aria-label="Navigasi bagian undangan">
+  <div class="menu-bawah-inner">
+    <button class="menu-tab tab-aktif" type="button" data-section="opening" aria-label="Opening">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M2 11c2.5-3.5 5.5-4 8.5-2.2.8.5 2.2.5 3 0C16.5 7 19.5 7.5 22 11c-.6 4-3.5 7-7 6.2-1.5-.3-2.5-1.5-3-3-.5 1.5-1.5 2.7-3 3-3.5.8-6.4-2.2-7-6.2z"/>
+        <ellipse cx="7.8" cy="11.8" rx="1.8" ry="1.1"/>
+        <ellipse cx="16.2" cy="11.8" rx="1.8" ry="1.1"/>
+      </svg>
+      <span class="menu-tab-label">Opening</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="invitation" aria-label="Invitation">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="5" width="18" height="14" rx="2"/>
+        <polyline points="3 7 12 13 21 7"/>
+      </svg>
+      <span class="menu-tab-label">Invitation</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="event" aria-label="Event">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="4" width="18" height="18" rx="2"/>
+        <line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/>
+        <line x1="3" y1="10" x2="21" y2="10"/>
+      </svg>
+      <span class="menu-tab-label">Event</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="rsvp" aria-label="RSVP">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="9"/>
+        <polyline points="12 7 12 12 15.5 14"/>
+      </svg>
+      <span class="menu-tab-label">RSVP</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="maps" aria-label="Maps">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 21s-6-5.3-6-10a6 6 0 1 1 12 0c0 4.7-6 10-6 10z"/>
+        <circle cx="12" cy="11" r="2.2"/>
+      </svg>
+      <span class="menu-tab-label">Maps</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="dresscode" aria-label="Dresscode">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <polygon points="3 7 10 11 10 13 3 17 3 7"/>
+        <polygon points="21 7 14 11 14 13 21 17 21 7"/>
+        <circle cx="12" cy="12" r="2"/>
+      </svg>
+      <span class="menu-tab-label">Dresscode</span>
+    </button>
+
+    <button class="menu-tab" type="button" data-section="thanks" aria-label="Thanks">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20.5s-7-4.5-9-8.8A5.2 5.2 0 0 1 12 6.8a5.2 5.2 0 0 1 9 4.9c-2 4.3-9 8.8-9 8.8z"/>
+      </svg>
+      <span class="menu-tab-label">Thanks</span>
+    </button>
+  </div>
+</nav>
+
 <!-- Scripts -->
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
-<script src="js/collage.js?v=3"></script>
+<script src="js/music.js?v=1"></script>
+<script src="js/collage.js?v=4"></script>
+<script src="js/invitation.js?v=1"></script>
 
 </body>
 </html>
