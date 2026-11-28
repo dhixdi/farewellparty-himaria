@@ -1,1 +1,459 @@
-/* collage.css — Gaya kolase foto (Fase T1) */
+/* ==========================================================
+   collage.css — Kolase foto 3D zoom-in saat scroll (T1)
+   ========================================================== */
+
+/* ---------- Preloader ---------- */
+.preloader {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: var(--hitam);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.2rem;
+  transition: opacity 0.6s ease, visibility 0.6s ease;
+}
+
+.preloader.selesai {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.preloader-topeng {
+  width: 72px;
+  height: auto;
+  opacity: 0.7;
+  animation: denyut 1.6s ease-in-out infinite alternate;
+}
+
+.preloader-teks {
+  font-family: var(--font-label);
+  font-size: 0.85rem;
+  letter-spacing: 0.18em;
+  color: var(--emas);
+  opacity: 0.75;
+  text-transform: uppercase;
+}
+
+@keyframes denyut {
+  from { opacity: 0.4; transform: scale(0.95); }
+  to   { opacity: 0.9; transform: scale(1.05); }
+}
+
+/* ---------- Kolase — Wrapper (scrollable spacer) ---------- */
+.kolase-wrapper {
+  position: relative;
+  height: 600vh;
+  /* Latar ditangani oleh stage di bawah */
+}
+
+/* ---------- Stage (sticky viewport) ---------- */
+.kolase-stage {
+  position: sticky;
+  top: 0;
+  width: 100%;
+  height: 100svh;
+  overflow: hidden;
+  background: radial-gradient(ellipse at 50% 35%, var(--marun) 0%, var(--marun-gelap) 40%, var(--hitam) 100%);
+  perspective: 900px;
+  perspective-origin: 50% 50%;
+}
+
+/* Vignette overlay */
+.kolase-stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  background:
+    radial-gradient(ellipse at 50% 50%, transparent 40%, rgba(14,5,8,0.65) 100%);
+}
+
+/* ---------- Scene container (3D space) ---------- */
+.kolase-scene {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---------- Item dasar ---------- */
+.kolase-item {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform-style: preserve-3d;
+  will-change: transform, opacity, filter;
+  transition: none; /* dikontrol JS */
+}
+
+/* ---------- Kartu Judul ---------- */
+.item-kartu-judul {
+  width: min(80vw, 340px);
+  transform: translate(-50%, -50%);
+  border: 1.5px dashed var(--emas);
+  background: linear-gradient(160deg, rgba(90,20,38,0.6) 0%, rgba(14,5,8,0.7) 100%);
+  padding: 2rem 1.5rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.75rem;
+  z-index: 5;
+  /* pojok ornamen */
+  --sudut: 18px;
+}
+
+.item-kartu-judul::before,
+.item-kartu-judul::after {
+  content: "";
+  position: absolute;
+  width: var(--sudut);
+  height: var(--sudut);
+  border-color: var(--emas);
+  border-style: solid;
+  opacity: 0.6;
+}
+.item-kartu-judul::before {
+  top: 6px; left: 6px;
+  border-width: 1.5px 0 0 1.5px;
+}
+.item-kartu-judul::after {
+  bottom: 6px; right: 6px;
+  border-width: 0 1.5px 1.5px 0;
+}
+
+.kartu-judul-topeng {
+  width: 56px;
+  height: auto;
+  opacity: 0.85;
+}
+
+.kartu-judul-filigree {
+  width: 100%;
+  height: 18px;
+  opacity: 0.45;
+}
+
+.kartu-judul-h1 {
+  font-family: var(--font-judul);
+  font-size: clamp(0.9rem, 4vw, 1.25rem);
+  color: var(--emas);
+  line-height: 1.35;
+  letter-spacing: 0.04em;
+}
+
+.kartu-judul-sub {
+  font-family: var(--font-teks);
+  font-style: italic;
+  font-size: 0.95rem;
+  color: var(--perak);
+  opacity: 0.85;
+}
+
+/* ---------- Item Foto ---------- */
+.item-foto {
+  border: 1px solid rgba(207,169,87,0.45);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.5), 0 0 0 1px rgba(207,169,87,0.1);
+  overflow: hidden;
+  background: var(--marun-gelap);
+}
+
+.item-foto img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Placeholder gambar (onerror) */
+.foto-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  background: linear-gradient(145deg, var(--marun-gelap), var(--hitam));
+}
+
+.foto-placeholder svg {
+  width: 36px;
+  height: auto;
+  opacity: 0.35;
+}
+
+.foto-placeholder span {
+  font-family: var(--font-label);
+  font-size: 0.7rem;
+  letter-spacing: 0.15em;
+  color: var(--emas);
+  opacity: 0.5;
+  text-transform: uppercase;
+}
+
+/* Caption foto */
+.item-foto .foto-caption {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: 0.4rem 0.6rem;
+  background: linear-gradient(to top, rgba(14,5,8,0.85), transparent);
+  font-family: var(--font-teks);
+  font-style: italic;
+  font-size: 0.8rem;
+  color: var(--teks);
+  opacity: 0;
+  transition: opacity 0.4s ease;
+  pointer-events: none;
+}
+
+.item-foto.dekat .foto-caption {
+  opacity: 1;
+}
+
+/* ---------- Item Hiasan (topeng SVG) ---------- */
+.item-hiasan {
+  opacity: 0.18;
+  pointer-events: none;
+  user-select: none;
+}
+
+.item-hiasan svg {
+  width: 100%;
+  height: auto;
+}
+
+/* ---------- Undangan Bersegel ---------- */
+.item-bersegel {
+  width: min(72vw, 300px);
+  transform: translate(-50%, -50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1.2rem;
+  text-align: center;
+  z-index: 5;
+}
+
+.bersegel-amplop {
+  width: 100%;
+  border: 1px solid var(--emas-sedang);
+  background: linear-gradient(160deg, rgba(90,20,38,0.5), rgba(14,5,8,0.8));
+  padding: 2rem 1.5rem 1.5rem;
+  position: relative;
+}
+
+.bersegel-amplop::before {
+  content: "";
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, transparent, var(--emas), transparent);
+  opacity: 0.6;
+}
+
+.bersegel-teks {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--emas);
+  opacity: 0.7;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+/* Tombol "Buka Undangan" (segel lilin — stub) */
+#btn-buka-undangan {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  cursor: pointer;
+  border: none;
+  background: none;
+  padding: 0;
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.85);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+#btn-buka-undangan.tampil {
+  opacity: 1;
+  pointer-events: auto;
+  transform: scale(1);
+}
+
+.segel-lilin {
+  width: 64px;
+  height: auto;
+  filter: drop-shadow(0 0 8px rgba(207,169,87,0.4));
+  transition: filter 0.3s ease, transform 0.3s ease;
+}
+
+#btn-buka-undangan:hover .segel-lilin,
+#btn-buka-undangan:focus-visible .segel-lilin {
+  filter: drop-shadow(0 0 16px rgba(207,169,87,0.7));
+  transform: scale(1.07);
+}
+
+.segel-label {
+  font-family: var(--font-label);
+  font-size: 0.75rem;
+  letter-spacing: 0.18em;
+  color: var(--emas);
+  text-transform: uppercase;
+}
+
+/* ---------- Tombol Lewati ---------- */
+#btn-lewati {
+  position: fixed;
+  bottom: calc(1rem + var(--safe-bottom));
+  right: 1rem;
+  z-index: 100;
+  font-family: var(--font-label);
+  font-size: 0.65rem;
+  letter-spacing: 0.15em;
+  color: var(--perak);
+  text-decoration: none;
+  text-transform: uppercase;
+  opacity: 0.55;
+  transition: opacity 0.3s ease;
+  padding: 0.4rem 0.5rem;
+  cursor: pointer;
+  background: none;
+  border: none;
+}
+
+#btn-lewati:hover,
+#btn-lewati:focus-visible {
+  opacity: 1;
+  outline: 1px solid var(--emas-redup);
+}
+
+/* ---------- Petunjuk Scroll ---------- */
+.petunjuk-scroll {
+  position: absolute;
+  bottom: 2rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.4rem;
+  pointer-events: none;
+  transition: opacity 0.5s ease;
+}
+
+.petunjuk-scroll.sembunyi {
+  opacity: 0;
+}
+
+.petunjuk-scroll span {
+  font-family: var(--font-label);
+  font-size: 0.6rem;
+  letter-spacing: 0.2em;
+  color: var(--emas);
+  opacity: 0.6;
+  text-transform: uppercase;
+}
+
+.petunjuk-panah {
+  width: 20px;
+  height: 32px;
+  border: 1.5px solid rgba(207,169,87,0.4);
+  border-radius: 10px;
+  position: relative;
+}
+
+.petunjuk-panah::after {
+  content: "";
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 4px;
+  height: 8px;
+  background: var(--emas);
+  border-radius: 2px;
+  transform: translateX(-50%);
+  animation: gulir 1.4s ease-in-out infinite;
+}
+
+@keyframes gulir {
+  0%   { top: 5px; opacity: 1; }
+  100% { top: 16px; opacity: 0; }
+}
+
+/* ---------- Mode Reduced-motion (galeri vertikal) ---------- */
+.kolase-reduced {
+  display: none;
+  flex-direction: column;
+  align-items: center;
+  gap: 2rem;
+  padding: 3rem 1.25rem;
+  max-width: var(--maks-lebar);
+  margin: 0 auto;
+}
+
+.kolase-reduced .reduced-judul {
+  text-align: center;
+  margin-bottom: 1rem;
+}
+
+.kolase-reduced .reduced-judul h1 {
+  font-family: var(--font-judul);
+  font-size: clamp(1rem, 5vw, 1.4rem);
+  color: var(--emas);
+  line-height: 1.35;
+}
+
+.kolase-reduced .reduced-foto {
+  width: 100%;
+  border: 1px solid var(--emas-redup);
+  overflow: hidden;
+  background: var(--marun-gelap);
+}
+
+.kolase-reduced .reduced-foto img {
+  width: 100%;
+  height: auto;
+  display: block;
+  object-fit: cover;
+}
+
+.kolase-reduced .reduced-bersegel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 1rem;
+  padding: 2rem;
+  border: 1px solid var(--emas-sedang);
+  background: linear-gradient(160deg, rgba(90,20,38,0.5), rgba(14,5,8,0.7));
+  width: 100%;
+  text-align: center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kolase-wrapper,
+  .preloader { display: none; }
+  .kolase-reduced { display: flex; }
+  #btn-lewati { display: none; }
+}
+
+/* ---------- Desktop — centred column ---------- */
+@media (min-width: 600px) {
+  #btn-lewati {
+    right: 2rem;
+    bottom: 2rem;
+  }
+}

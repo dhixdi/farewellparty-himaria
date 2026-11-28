@@ -1,46 +1,151 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Unveiled Memories: One Last Night — Farewell Party HIMARIA 2026</title>
+  <meta name="theme-color" content="#0e0508">
+  <title>Unveiled Memories: One Last Night — HIMARIA UGM</title>
 
-  <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="Unveiled Memories: One Last Night">
-  <meta property="og:description" content="Undangan Farewell Party HIMARIA 2026 — Kabinet Arkapranata, UGM. Sabtu, 19 Desember 2026 di Ballroom Sagan Heritage Hotel Yogyakarta.">
-  <meta property="og:image" content="img/og-cover.jpg">
+  <!-- OG / SEO -->
+  <meta property="og:title"       content="Unveiled Memories: One Last Night">
+  <meta property="og:description" content="Farewell Party Kabinet Arkapranata HIMARIA UGM · Sabtu, 19 Desember 2026">
+  <meta property="og:type"        content="website">
+  <meta name="description"        content="Farewell Party Kabinet Arkapranata HIMARIA UGM. Sabtu, 19 Desember 2026, Ballroom Sagan Heritage Hotel Yogyakarta.">
 
-  <!-- Favicon SVG topeng -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' fill='none' stroke='%23cfa957' stroke-width='2'%3E%3Cpath d='M7 26c10-11 23-13 35-7 3 2 14 2 16 0 12-6 25-4 35 7-2 14-13 24-27 21-6-1-10-6-12-10-2 5-6 9-12 10-14 3-25-7-27-21z' fill='%235a1426'/%3E%3Cellipse cx='32' cy='30' rx='10' ry='6' fill='%230e0508'/%3E%3Cellipse cx='68' cy='30' rx='10' ry='6' fill='%230e0508'/%3E%3C/svg%3E">
+  <!-- Favicon -->
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><path d='M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z' fill='%235a1426'/></svg>">
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
-  <!-- Styles -->
+  <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/collage.css">
 </head>
-<body class="halaman-undangan">
+<body>
 
-  <div class="halaman-segera">
-    <div>
-      <!-- Topeng SVG -->
-      <svg viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-label="Topeng masquerade" style="width:min(60vw,280px);height:auto;margin:0 auto 1.5rem">
-        <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
-        <ellipse cx="95" cy="82" rx="30" ry="17" fill="#0e0508"/>
-        <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
-        <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
-        <circle cx="150" cy="16" r="4" fill="#cfa957"/>
-      </svg>
+<!-- Preloader -->
+<div id="preloader" class="preloader" role="status" aria-label="Memuat halaman">
+  <svg class="preloader-topeng" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
+    <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
+    <ellipse cx="95"  cy="82" rx="30" ry="17" fill="#0e0508"/>
+    <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
+    <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
+    <circle cx="150" cy="16" r="4" fill="#cfa957"/>
+  </svg>
+  <p class="preloader-teks">Menyiapkan kenangan...</p>
+</div>
 
-      <h1>Unveiled Memories</h1>
-      <p>Segera hadir</p>
+<!-- Kolase Wrapper (600vh, scrollable) -->
+<div id="kolase-wrapper" class="kolase-wrapper">
+
+  <!-- Stage: sticky 100svh -->
+  <div id="kolase-stage" class="kolase-stage" aria-hidden="true">
+
+    <!-- Scene 3D -->
+    <div id="kolase-scene" class="kolase-scene">
+
+      <!-- (a) Kartu Judul — z=0 -->
+      <div id="item-kartu-judul" class="kolase-item item-kartu-judul">
+        <svg class="kartu-judul-topeng" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
+          <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
+          <ellipse cx="95"  cy="82" rx="30" ry="17" fill="#0e0508"/>
+          <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
+          <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
+          <circle cx="150" cy="16" r="4" fill="#cfa957"/>
+        </svg>
+
+        <svg class="kartu-judul-filigree" viewBox="0 0 200 18" fill="none" aria-hidden="true">
+          <line x1="0"   y1="9" x2="70"  y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="80"  cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
+          <circle cx="90"  cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+          <circle cx="100" cy="9" r="5"   fill="#cfa957" opacity="0.5"/>
+          <circle cx="110" cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+          <circle cx="120" cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
+          <line x1="130" y1="9" x2="200" y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+        </svg>
+
+        <h1 class="kartu-judul-h1">1 Tahun Kabinet Arkapranata<br>HIMARIA UGM</h1>
+        <p class="kartu-judul-sub">Unveiled Memories</p>
+
+        <svg class="kartu-judul-filigree" viewBox="0 0 200 18" fill="none" aria-hidden="true">
+          <line x1="0"   y1="9" x2="70"  y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+          <circle cx="80"  cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
+          <circle cx="90"  cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+          <circle cx="100" cy="9" r="5"   fill="#cfa957" opacity="0.5"/>
+          <circle cx="110" cy="9" r="4"   fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.7"/>
+          <circle cx="120" cy="9" r="2.5" fill="none" stroke="#cfa957" stroke-width="0.8" opacity="0.6"/>
+          <line x1="130" y1="9" x2="200" y2="9" stroke="#cfa957" stroke-width="0.8" opacity="0.5"/>
+        </svg>
+      </div>
+
+      <!-- (b,c) Foto + Hiasan dibangun oleh collage.js -->
+
+      <!-- (d) Undangan Bersegel — z=-750 -->
+      <div id="item-bersegel" class="kolase-item item-bersegel">
+        <div class="bersegel-amplop">
+          <p class="bersegel-teks">Undangan Khusus</p>
+          <button id="btn-buka-undangan" type="button" aria-label="Buka undangan">
+            <svg class="segel-lilin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
+              <circle cx="40" cy="40" r="34" fill="#5a1426" stroke="#cfa957" stroke-width="1.5"/>
+              <circle cx="40" cy="40" r="26" fill="#3b0b17" stroke="rgba(207,169,87,0.4)" stroke-width="1"/>
+              <path d="M22 42c7-7 17-8 25-4 1 1 9 1 12 0 8-4 18-3 25 4-1 9-9 16-19 14-4-1-7-4-8-7-1 3-4 6-8 7-10 2-18-5-19-14z"
+                    fill="#5a1426" stroke="#cfa957" stroke-width="1.2"/>
+              <line x1="40" y1="4"  x2="40" y2="10" stroke="#cfa957" stroke-width="1.5" opacity="0.6"/>
+              <line x1="60" y1="10" x2="56" y2="14" stroke="#cfa957" stroke-width="1.5" opacity="0.4"/>
+              <line x1="20" y1="10" x2="24" y2="14" stroke="#cfa957" stroke-width="1.5" opacity="0.4"/>
+            </svg>
+            <span class="segel-label">Buka Undangan</span>
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /kolase-scene -->
+
+    <!-- Petunjuk scroll -->
+    <div id="petunjuk-scroll" class="petunjuk-scroll" aria-hidden="true">
+      <div class="petunjuk-panah"></div>
+      <span>Scroll</span>
     </div>
-  </div>
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
+  </div><!-- /kolase-stage -->
+
+</div><!-- /kolase-wrapper -->
+
+<!-- Galeri fallback: prefers-reduced-motion -->
+<div id="kolase-reduced" class="kolase-reduced" aria-label="Galeri kenangan HIMARIA">
+  <div class="reduced-judul">
+    <svg style="width:48px;margin-bottom:1rem" viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true">
+      <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
+      <ellipse cx="95"  cy="82" rx="30" ry="17" fill="#0e0508"/>
+      <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
+      <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
+      <circle cx="150" cy="16" r="4" fill="#cfa957"/>
+    </svg>
+    <h1 style="font-family:var(--font-judul);font-size:clamp(1rem,5vw,1.4rem);color:var(--emas);line-height:1.35">1 Tahun Kabinet Arkapranata HIMARIA UGM</h1>
+    <p style="font-style:italic;color:var(--perak);margin-top:0.5rem">Unveiled Memories</p>
+  </div>
+  <!-- Foto diisi oleh collage.js -->
+  <div class="reduced-bersegel">
+    <p style="font-family:var(--font-label);font-size:0.75rem;letter-spacing:0.15em;color:var(--emas);text-transform:uppercase">Undangan Khusus</p>
+    <button id="btn-buka-undangan-reduced" type="button"
+            style="margin-top:0.5rem;padding:0.8rem 2rem;background:var(--emas);color:var(--hitam);font:600 1rem var(--font-teks);border:none;cursor:pointer">
+      Buka Undangan
+    </button>
+  </div>
+</div>
+
+<!-- Tombol Lewati -->
+<button id="btn-lewati" type="button" aria-label="Lewati dan langsung ke undangan">
+  Lewati v
+</button>
+
+<!-- Scripts -->
+<script src="js/config.js"></script>
+<script src="js/api.js"></script>
+<script src="js/collage.js"></script>
+
 </body>
 </html>
