@@ -41,6 +41,10 @@
   padding: 0;
 }
 
+/* Pastikan atribut hidden selalu menyembunyikan elemen,
+   bahkan jika aturan CSS lain menetapkan display. */
+[hidden] { display: none !important; }
+
 html {
   scroll-behavior: smooth;
   -webkit-text-size-adjust: 100%;

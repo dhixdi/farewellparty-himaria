@@ -24,15 +24,20 @@
     buktiBase64: null,    // string base64 JPEG setelah kompres
     buktiNama: '',
     requestId: '',        // UUID per percobaan kirim
+    activeAttempt: null,  // token percobaan aktif untuk cegah respons terlambat
     formOpenedAt: 0,      // timestamp saat form dibuka (ms)
     kirimSedangBerjalan: false
   };
+
+  var REQUEST_TIMEOUT_MS = 45000;
 
   /* ==================================================================
      Init
   ================================================================== */
   document.addEventListener('DOMContentLoaded', function () {
     state.formOpenedAt = Date.now();
+    sembunyikanError();
+    setProgressMsg('');
     populasiDepartemen();
     initStep1();
     initStep2();
@@ -59,16 +64,45 @@
      Step 1 — Data Diri
   ================================================================== */
   function initStep1() {
-    var form = document.getElementById('form-data');
+    var form  = document.getElementById('form-data');
+    var nama  = document.getElementById('f-nama');
+    var email = document.getElementById('f-email');
+    var dept  = document.getElementById('f-dept');
+
+    if (nama) {
+      nama.addEventListener('input', function () {
+        sembunyikanError();
+        tampilError('err-nama', '');
+        setInvalid(nama, false);
+      });
+    }
+
+    if (email) {
+      email.addEventListener('input', function () {
+        sembunyikanError();
+        tampilError('err-email', '');
+        setInvalid(email, false);
+      });
+    }
+
+    if (dept) {
+      dept.addEventListener('change', function () {
+        sembunyikanError();
+        tampilError('err-dept', '');
+        setInvalid(dept, false);
+      });
+    }
+
     if (!form) return;
 
     form.addEventListener('submit', function (e) {
       e.preventDefault();
+      sembunyikanError();
       var valid = validasiStep1();
       if (valid) {
-        state.nama        = document.getElementById('f-nama').value.trim();
-        state.email       = document.getElementById('f-email').value.trim();
-        state.departemen  = document.getElementById('f-dept').value;
+        state.nama        = nama.value.trim();
+        state.email       = email.value.trim();
+        state.departemen  = dept.value;
         pindahStep(1, 2);
       }
     });
@@ -119,6 +153,8 @@
   /* ==================================================================
      Step 2 — Kehadiran
   ================================================================== */
+  var step2Timer = null;
+
   function initStep2() {
     var btnBack = document.getElementById('back-2');
     var btnHadir = document.getElementById('btn-hadir');
@@ -128,21 +164,25 @@
 
     if (btnHadir) {
       btnHadir.addEventListener('click', function () {
+        sembunyikanError();
         state.hadir = true;
         setAriaPressed(btnHadir, true);
         setAriaPressed(btnTidak, false);
+        clearTimeout(step2Timer);
         // Jeda kecil agar user merasakan feedback
-        setTimeout(function () { pindahStep(2, 3); }, 180);
+        step2Timer = setTimeout(function () { pindahStep(2, 3); }, 180);
       });
     }
 
     if (btnTidak) {
       btnTidak.addEventListener('click', function () {
+        sembunyikanError();
         state.hadir = false;
         setAriaPressed(btnTidak, true);
         setAriaPressed(btnHadir, false);
+        clearTimeout(step2Timer);
         // Tidak hadir: lewati step 3, langsung ke step 4
-        setTimeout(function () { pindahStep(2, 4); }, 180);
+        step2Timer = setTimeout(function () { pindahStep(2, 4); }, 180);
       });
     }
   }
@@ -225,7 +265,9 @@
       });
 
       inputFile.addEventListener('change', function () {
-        if (inputFile.files[0]) prosesFile(inputFile.files[0]);
+        var file = inputFile.files && inputFile.files[0];
+        inputFile.value = ''; // izinkan memilih file bernama sama lagi
+        if (file) prosesFile(file);
       });
     }
 
@@ -251,8 +293,11 @@
   var MAKS_SIZE_BYTES = 8 * 1024 * 1024; // 8 MB sebelum kompres
   var MAKS_DIM        = 1280;
   var JPEG_QUALITY    = 0.8;
+  var MAKS_B64_CHARS  = 2400000;         // jaga di bawah batas server 2.62 MB
 
   function prosesFile(file) {
+    sembunyikanError();
+
     // Validasi tipe
     var tipeOK = /^image\/(jpeg|png|webp|heic|heif)$/i.test(file.type) ||
                  /\.(jpg|jpeg|png|webp|heic|heif)$/i.test(file.name);
@@ -289,6 +334,8 @@
   }
 
   function kompresGambar(img, namaFile) {
+    sembunyikanError();
+
     var w = img.naturalWidth;
     var h = img.naturalHeight;
 
@@ -302,10 +349,27 @@
     canvas.width  = w;
     canvas.height = h;
     var ctx = canvas.getContext('2d');
+    // Latar putih untuk PNG transparan agar tetap terbaca saat jadi JPEG
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, w, h);
     ctx.drawImage(img, 0, 0, w, h);
 
-    var dataUrl = canvas.toDataURL('image/jpeg', JPEG_QUALITY);
-    state.buktiBase64 = dataUrl.split(',')[1]; // hanya payload base64
+    var quality = JPEG_QUALITY;
+    var dataUrl = canvas.toDataURL('image/jpeg', quality);
+    var b64     = dataUrl.split(',')[1] || '';
+
+    while (b64.length > MAKS_B64_CHARS && quality > 0.35) {
+      quality = Math.round((quality - 0.15) * 100) / 100;
+      dataUrl = canvas.toDataURL('image/jpeg', quality);
+      b64     = dataUrl.split(',')[1] || '';
+    }
+
+    if (b64.length > 2600000) {
+      tampilError('err-bukti', 'Ukuran hasil kompres masih terlalu besar. Pilih foto lain.');
+      return;
+    }
+
+    state.buktiBase64 = b64; // hanya payload base64
 
     // Tampilkan preview
     var previewBox = document.getElementById('upload-preview');
@@ -325,6 +389,7 @@
   }
 
   function hapusFoto() {
+    sembunyikanError();
     state.buktiBase64 = null;
     state.buktiNama   = '';
 
@@ -335,7 +400,7 @@
 
     if (previewImg) previewImg.src = '';
     if (previewBox) previewBox.hidden = true;
-    if (placeholder) placeholder.hidden = false;
+    if (placeholder) { placeholder.hidden = false; placeholder.removeAttribute('hidden'); }
     if (inputFile)  inputFile.value = '';
 
     tampilError('err-bukti', '');
@@ -363,12 +428,17 @@
   /* ==================================================================
      Pindah Step
   ================================================================== */
-  function pindahStep(dari, ke) {
-    var dari_el = document.getElementById('step-' + dari);
-    var ke_el   = document.getElementById('step-' + ke);
-    var sukses_el = document.getElementById('step-sukses');
+  function pindahStep(dari, ke, fokusId) {
+    // Kosongkan & sembunyikan pesan/kotak error tiap pindah langkah atau kembali
+    state.activeAttempt = null;
+    sembunyikanError();
+    setProgressMsg('');
 
-    // Sembunyikan semua
+    var ke_el     = document.getElementById('step-' + ke);
+    var sukses_el = document.getElementById('step-sukses');
+    var stepper   = document.getElementById('stepper');
+
+    // Sembunyikan semua step
     var semua = document.querySelectorAll('.rsvp-step');
     semua.forEach(function (s) { s.classList.add('rsvp-step--hidden'); });
 
@@ -376,8 +446,9 @@
     if (ke === 'sukses') {
       if (sukses_el) sukses_el.classList.remove('rsvp-step--hidden');
       updateStepper(-1); // semua done
-      document.getElementById('stepper').hidden = true;
+      if (stepper) stepper.hidden = true;
     } else {
+      if (stepper) { stepper.hidden = false; stepper.removeAttribute('hidden'); }
       if (ke_el) ke_el.classList.remove('rsvp-step--hidden');
       updateStepper(ke);
     }
@@ -406,6 +477,16 @@
     // Scroll ke atas card
     var card = document.getElementById('rsvp-card');
     if (card) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    // Fokus ke field spesifik jika diarahkan dari error validasi
+    if (fokusId) {
+      setTimeout(function () {
+        var targetFokus = document.getElementById(fokusId);
+        if (targetFokus && typeof targetFokus.focus === 'function') {
+          targetFokus.focus();
+        }
+      }, 60);
+    }
   }
 
   function updateStepper(aktif) {
@@ -495,10 +576,12 @@
     if (state.kirimSedangBerjalan) return;
 
     // Generate requestId baru untuk setiap percobaan
-    state.requestId = generateRequestId();
+    state.requestId     = generateRequestId();
+    var attempt         = state.requestId;
+    state.activeAttempt = attempt;
 
     setKirimLoading(true);
-    setProgressMsg(state.hadir ? 'Mengunggah bukti...' : 'Mengirim...');
+    setProgressMsg(state.hadir ? 'Mengunggah bukti dan mengirim...' : 'Mengirim konfirmasi...');
     sembunyikanError();
 
     // Field honeypot
@@ -516,24 +599,41 @@
     };
 
     if (state.hadir && state.buktiBase64) {
-      setProgressMsg('Mengirim data...');
-      payload.bukti = state.buktiBase64;
+      payload.bukti = {
+        mime: 'image/jpeg',
+        data: state.buktiBase64
+      };
     }
 
-    api('rsvp', payload).then(function (res) {
+    var timeoutId;
+    var timeoutPromise = new Promise(function (resolve) {
+      timeoutId = setTimeout(function () {
+        resolve({ ok: false, error: 'REQUEST_TIMEOUT' });
+      }, REQUEST_TIMEOUT_MS);
+    });
+
+    Promise.race([api('rsvp', payload), timeoutPromise]).then(function (res) {
+      clearTimeout(timeoutId);
+      if (state.activeAttempt !== attempt) return;
+      state.activeAttempt = null;
+
       setKirimLoading(false);
       setProgressMsg('');
 
       if (res && res.ok) {
         tampilSukses(res);
       } else {
-        var pesanError = petakanError(res && res.error);
-        tampilError_kirim(pesanError);
+        var infoError = petakanError(res && res.error);
+        tampilError_kirim(infoError);
       }
-    }).catch(function (err) {
+    }).catch(function () {
+      clearTimeout(timeoutId);
+      if (state.activeAttempt !== attempt) return;
+      state.activeAttempt = null;
+
       setKirimLoading(false);
       setProgressMsg('');
-      tampilError_kirim('Terjadi kesalahan tak terduga. Silakan coba lagi.');
+      tampilError_kirim(petakanError('NETWORK_ERROR'));
     });
   }
 
@@ -570,37 +670,299 @@
   /* ==================================================================
      Error handling
   ================================================================== */
+
+  /**
+   * Pemetaan pesan error dari server (Code.gs) & jaringan (api.js):
+   * - `retry: true` HANYA untuk kegagalan jaringan atau timeout.
+   * - Error validasi server TIDAK memunculkan "Coba Lagi", melainkan
+   *   tombol navigasi menuju langkah yang relevan untuk diperbaiki.
+   */
   var PETA_ERROR = {
-    'RSVP_CLOSED':    'Maaf, pendaftaran RSVP sudah ditutup.',
-    'QUOTA_FULL':     'Maaf, kuota kehadiran sudah penuh.',
-    'DUPLICATE':      'Email ini sudah terdaftar sebelumnya.',
-    'INVALID_DEPT':   'Departemen yang dipilih tidak valid.',
-    'MISSING_FIELD':  'Ada data yang belum lengkap. Periksa kembali formulirmu.',
-    'INVALID_EMAIL':  'Format email tidak valid.',
-    'NAMA_TOO_SHORT': 'Nama terlalu pendek, minimal 2 karakter.',
-    'NAMA_TOO_LONG':  'Nama terlalu panjang, maksimal 60 karakter.',
-    'MISSING_BUKTI':  'Foto bukti transfer wajib diunggah.',
-    'RATE_LIMIT':     'Terlalu banyak percobaan. Tunggu beberapa menit lalu coba lagi.',
-    'BOT_SUSPECTED':  'Pengiriman terdeteksi tidak wajar. Muat ulang halaman dan coba lagi.',
-    'SERVER_ERROR':   'Terjadi masalah di server. Coba beberapa saat lagi.'
+    // Jaringan & timeout -> retry: true
+    'NETWORK_ERROR': {
+      pesan: 'Gagal terhubung ke server. Periksa koneksi internetmu lalu coba lagi.',
+      retry: true,
+      navigasi: null
+    },
+    'REQUEST_TIMEOUT': {
+      pesan: 'Permintaan memakan waktu terlalu lama (timeout). Periksa koneksimu lalu coba lagi.',
+      retry: true,
+      navigasi: null
+    },
+    'TIMEOUT': {
+      pesan: 'Koneksi timeout. Silakan coba lagi.',
+      retry: true,
+      navigasi: null
+    },
+    'Server sedang sibuk, silakan coba beberapa saat lagi': {
+      pesan: 'Server sedang sibuk dan melewati batas waktu tunggu. Silakan coba lagi.',
+      retry: true,
+      navigasi: null
+    },
+
+    // Validasi nama -> Step 1
+    'Nama tidak valid': {
+      pesan: 'Nama yang kamu masukkan tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Nama di Data Diri', fokus: 'f-nama' }
+    },
+    'Nama harus antara 2 sampai 60 karakter': {
+      pesan: 'Nama harus antara 2 sampai 60 karakter.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Nama di Data Diri', fokus: 'f-nama' }
+    },
+    'Nama mengandung karakter yang tidak diizinkan': {
+      pesan: 'Nama mengandung karakter yang tidak diizinkan. Gunakan huruf, spasi, titik, apostrof, atau tanda hubung.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Nama di Data Diri', fokus: 'f-nama' }
+    },
+    'NAMA_TOO_SHORT': {
+      pesan: 'Nama terlalu pendek, minimal 2 karakter.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Nama di Data Diri', fokus: 'f-nama' }
+    },
+    'NAMA_TOO_LONG': {
+      pesan: 'Nama terlalu panjang, maksimal 60 karakter.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Nama di Data Diri', fokus: 'f-nama' }
+    },
+
+    // Validasi email -> Step 1
+    'Email tidak valid': {
+      pesan: 'Alamat email tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Email di Data Diri', fokus: 'f-email' }
+    },
+    'Format email tidak valid': {
+      pesan: 'Format email tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Email di Data Diri', fokus: 'f-email' }
+    },
+    'INVALID_EMAIL': {
+      pesan: 'Format email tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Email di Data Diri', fokus: 'f-email' }
+    },
+    'Email ini sudah terdaftar sebagai peserta hadir': {
+      pesan: 'Email ini sudah terdaftar sebagai peserta hadir. Jika bukan kamu atau ada kendala, hubungi panitia.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Ubah Email di Data Diri', fokus: 'f-email' }
+    },
+    'Email ini sudah terdaftar': {
+      pesan: 'Email ini sudah terdaftar sebelumnya. Jika ingin mengubah data, gunakan email lain atau hubungi panitia.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Ubah Email di Data Diri', fokus: 'f-email' }
+    },
+    'DUPLICATE': {
+      pesan: 'Email ini sudah terdaftar sebelumnya.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Ubah Email di Data Diri', fokus: 'f-email' }
+    },
+
+    // Validasi departemen -> Step 1
+    'Departemen tidak valid': {
+      pesan: 'Departemen atau biro yang dipilih tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Pilih Ulang Departemen', fokus: 'f-dept' }
+    },
+    'INVALID_DEPT': {
+      pesan: 'Departemen yang dipilih tidak valid.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Pilih Ulang Departemen', fokus: 'f-dept' }
+    },
+    'MISSING_FIELD': {
+      pesan: 'Ada data yang belum lengkap. Periksa kembali datamu.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Perbaiki Data Diri', fokus: 'f-nama' }
+    },
+
+    // Validasi kehadiran -> Step 2
+    'Pilihan kehadiran tidak valid': {
+      pesan: 'Pilihan kehadiran tidak valid.',
+      retry: false,
+      navigasi: { langkah: 2, label: 'Pilih Ulang Kehadiran', fokus: 'btn-hadir' }
+    },
+
+    // Validasi bukti transfer -> Step 3
+    'Bukti transfer wajib diunggah': {
+      pesan: 'Foto bukti transfer wajib diunggah.',
+      retry: false,
+      navigasi: { langkah: 3, label: 'Unggah Bukti Transfer', fokus: 'upload-dropzone' }
+    },
+    'Format file tidak didukung. Gunakan JPG, PNG, atau WebP': {
+      pesan: 'Format foto tidak didukung server. Gunakan gambar JPG, PNG, atau WebP.',
+      retry: false,
+      navigasi: { langkah: 3, label: 'Unggah Ulang Bukti', fokus: 'upload-dropzone' }
+    },
+    'Ukuran file terlalu besar (maks ~2 MB)': {
+      pesan: 'Ukuran foto melebihi batas server (~2 MB). Pilih foto yang lebih kecil.',
+      retry: false,
+      navigasi: { langkah: 3, label: 'Unggah Ulang Bukti', fokus: 'upload-dropzone' }
+    },
+    'File tidak sesuai dengan format yang dinyatakan': {
+      pesan: 'File gambar rusak atau format tidak sesuai. Silakan unggah ulang foto lain.',
+      retry: false,
+      navigasi: { langkah: 3, label: 'Unggah Ulang Bukti', fokus: 'upload-dropzone' }
+    },
+    'MISSING_BUKTI': {
+      pesan: 'Foto bukti transfer wajib diunggah.',
+      retry: false,
+      navigasi: { langkah: 3, label: 'Unggah Bukti Transfer', fokus: 'upload-dropzone' }
+    },
+
+    // Penolakan non-langkah / anti-bot / status pendaftaran
+    'Maaf, pendaftaran sudah ditutup': {
+      pesan: 'Maaf, pendaftaran RSVP sudah ditutup.',
+      retry: false,
+      navigasi: null
+    },
+    'RSVP_CLOSED': {
+      pesan: 'Maaf, pendaftaran RSVP sudah ditutup.',
+      retry: false,
+      navigasi: null
+    },
+    'Maaf, kuota peserta sudah penuh': {
+      pesan: 'Maaf, kuota peserta hadir sudah penuh.',
+      retry: false,
+      navigasi: null
+    },
+    'QUOTA_FULL': {
+      pesan: 'Maaf, kuota kehadiran sudah penuh.',
+      retry: false,
+      navigasi: null
+    },
+    'Terlalu banyak percobaan. Silakan tunggu beberapa menit': {
+      pesan: 'Terlalu banyak percobaan untuk email ini. Tunggu beberapa menit sebelum mencoba lagi.',
+      retry: false,
+      navigasi: null
+    },
+    'RATE_LIMIT': {
+      pesan: 'Terlalu banyak percobaan. Tunggu beberapa menit sebelum mencoba lagi.',
+      retry: false,
+      navigasi: null
+    },
+    'Formulir dikirim terlalu cepat': {
+      pesan: 'Pengisian terlalu cepat. Periksa kembali datamu lalu kirim ulang.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Periksa Data Diri', fokus: 'f-nama' }
+    },
+    'Permintaan tidak valid': {
+      pesan: 'Permintaan tidak valid. Muat ulang halaman atau periksa datamu.',
+      retry: false,
+      navigasi: { langkah: 1, label: 'Periksa Data Diri', fokus: 'f-nama' }
+    },
+    'BOT_SUSPECTED': {
+      pesan: 'Pengiriman terdeteksi tidak wajar. Muat ulang halaman dan coba lagi.',
+      retry: false,
+      navigasi: null
+    }
   };
 
   function petakanError(kodeError) {
-    if (!kodeError) return 'Terjadi kesalahan. Silakan coba lagi.';
-    return PETA_ERROR[kodeError] ||
-           'Gagal mengirim: ' + kodeError + '. Silakan coba lagi atau hubungi panitia.';
+    if (!kodeError || typeof kodeError !== 'string') {
+      return PETA_ERROR['NETWORK_ERROR'];
+    }
+
+    var teks = kodeError.trim();
+    if (!teks) {
+      return PETA_ERROR['NETWORK_ERROR'];
+    }
+
+    if (PETA_ERROR[teks]) {
+      return PETA_ERROR[teks];
+    }
+
+    // Error jaringan / timeout dari api.js
+    if (teks.indexOf('Gagal terhubung ke server') === 0 || /network|failed to fetch/i.test(teks)) {
+      return PETA_ERROR['NETWORK_ERROR'];
+    }
+    if (/timeout|timed out|kehabisan waktu/i.test(teks)) {
+      return PETA_ERROR['REQUEST_TIMEOUT'];
+    }
+
+    // Pesan error lain dari server (bukan jaringan/timeout): jangan tampilkan Coba Lagi
+    return {
+      pesan: teks,
+      retry: false,
+      navigasi: null
+    };
   }
 
-  function tampilError_kirim(pesan) {
-    var box = document.getElementById('error-box');
-    var msg = document.getElementById('error-msg');
+  function tampilError_kirim(errorObj) {
+    // errorObj: { pesan, retry, navigasi } — atau string untuk fallback
+    var pesan, retry, navigasi;
+    if (typeof errorObj === 'string') {
+      var mapped = petakanError(errorObj);
+      pesan    = mapped.pesan;
+      retry    = mapped.retry;
+      navigasi = mapped.navigasi;
+    } else if (errorObj && typeof errorObj === 'object') {
+      pesan    = String(errorObj.pesan || '').trim();
+      retry    = errorObj.retry === true;
+      navigasi = errorObj.navigasi || null;
+    } else {
+      pesan = '';
+    }
+
+    // Jangan pernah tampilkan kotak error yang kosong
+    if (!pesan) {
+      sembunyikanError();
+      return;
+    }
+
+    var box      = document.getElementById('error-box');
+    var msg      = document.getElementById('error-msg');
+    var btnRetry = document.getElementById('btn-retry');
+
+    // Hapus tombol navigasi lama jika ada
+    var oldNav = box && box.querySelector('.btn-nav-error');
+    if (oldNav) oldNav.parentNode.removeChild(oldNav);
+
     if (msg) msg.textContent = pesan;
-    if (box) { box.hidden = false; box.removeAttribute('hidden'); }
+
+    // Tombol "Coba Lagi" HANYA muncul untuk kegagalan jaringan atau timeout
+    if (btnRetry) {
+      if (retry) {
+        btnRetry.removeAttribute('hidden');
+        btnRetry.hidden = false;
+      } else {
+        btnRetry.hidden = true;
+      }
+    }
+
+    // Tombol navigasi ke langkah relevan untuk kesalahan validasi server
+    if (navigasi && box) {
+      var btnNav = document.createElement('button');
+      btnNav.type = 'button';
+      btnNav.className = 'btn btn--outline btn--kecil btn-nav-error';
+      btnNav.textContent = '\u2190 ' + navigasi.label;
+      var targetLangkah = navigasi.langkah;
+      var targetFokus   = navigasi.fokus || null;
+      btnNav.addEventListener('click', function () {
+        sembunyikanError();
+        pindahStep(4, targetLangkah, targetFokus);
+      });
+      box.appendChild(btnNav);
+    }
+
+    if (box) {
+      box.removeAttribute('hidden');
+      box.hidden = false;
+    }
   }
 
   function sembunyikanError() {
-    var box = document.getElementById('error-box');
-    if (box) box.hidden = true;
+    var box      = document.getElementById('error-box');
+    var msg      = document.getElementById('error-msg');
+    var btnRetry = document.getElementById('btn-retry');
+
+    if (msg) msg.textContent = '';
+    if (btnRetry) btnRetry.hidden = true;
+
+    if (!box) return;
+    var oldNav = box.querySelector('.btn-nav-error');
+    if (oldNav) oldNav.parentNode.removeChild(oldNav);
+    box.hidden = true;
   }
 
   /* ==================================================================
