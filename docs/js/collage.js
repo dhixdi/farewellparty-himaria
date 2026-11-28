@@ -39,6 +39,14 @@
     </svg>`;
   }
 
+  /* ── Placeholder foto ───────────────────────────────────── */
+  function buatPlaceholder(label) {
+    return `<div class="foto-placeholder">
+      ${buatSvgTopeng('')}
+      <span>${label}</span>
+    </div>`;
+  }
+
   /* ── Referensi DOM ──────────────────────────────────────── */
   const preloader      = document.getElementById('preloader');
   const scene          = document.getElementById('kolase-scene');
