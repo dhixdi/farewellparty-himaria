@@ -538,24 +538,299 @@ function stripDataUrl_(b64) {
 }
 
 
-// ---- Kirim Invitation Letter (stub — diisi di R4) ----
+// ---- Kirim Invitation Letter (R4) ----
 
 /**
  * @param {Object} rowData  { id, nama, email, departemen, rsvp, _row }
  * @returns {boolean} true jika email berhasil terkirim
  */
 function sendInvitation(rowData) {
-  // Stub: belum mengirim email, selalu return false
-  // Akan diimplementasikan di fase R4
-  return false;
+  try {
+    if (!rowData || !rowData.email || !rowData.id) return false;
+
+    // Cek kuota email harian
+    if (MailApp.getRemainingDailyQuota() <= 0) {
+      writeLog_('EMAIL', rowData.id, 'QUOTA_EMPTY', 'Kuota email harian habis');
+      return false;
+    }
+
+    var id      = String(rowData.id);
+    var nama    = String(rowData.nama || '');
+    var email   = String(rowData.email || '');
+    var id8     = id.substring(0, 8);
+
+    var siteUrl     = prop_('SITE_URL').replace(/\/$/, '');
+    var mapsUrl     = prop_('MAPS_URL');
+    var eventName   = prop_('EVENT_NAME')   || 'Farewell Party HIMARIA 2026';
+    var eventDate   = prop_('EVENT_DATE_TEXT') || 'Sabtu, 19 Desember 2026';
+    var gateText    = prop_('GATE_TEXT')    || '17.30 WIB';
+    var venue       = prop_('VENUE')        || 'Ballroom Sagan Heritage Hotel Yogyakarta';
+    var address     = prop_('ADDRESS')      || 'Jalan Kartini 4, Terban, DIY 55223';
+    var senderName  = prop_('SENDER_NAME')  || 'Panitia Farewell HIMARIA';
+
+    var tiketUrl = siteUrl + '/tiket.html?id=' + encodeURIComponent(id);
+
+    // Buat URL "Simpan ke Google Calendar"
+    var calTitle   = encodeURIComponent(eventName + ' - Unveiled Memories: One Last Night');
+    var calDates   = '20261219T173000/20261219T230000'; // local Jakarta ISO basic
+    var calLoc     = encodeURIComponent(venue + ', ' + address);
+    var calDetails = encodeURIComponent('Dresscode: Masquerade\n\nTiket digital: ' + tiketUrl);
+    var calUrl = 'https://calendar.google.com/calendar/render?action=TEMPLATE'
+      + '&text='    + calTitle
+      + '&dates='   + calDates
+      + '&location='+ calLoc
+      + '&details=' + calDetails;
+
+    // Ambil QR code sebagai blob via UrlFetchApp
+    var qrSize = 250;
+    var qrDataUrl = 'https://api.qrserver.com/v1/create-qr-code/?size=' + qrSize + 'x' + qrSize
+      + '&data=' + encodeURIComponent(id)
+      + '&ecc=M&margin=1&format=png';
+
+    var qrBlob = null;
+    var inlineImages = {};
+    try {
+      var qrResp = UrlFetchApp.fetch(qrDataUrl, { muteHttpExceptions: true });
+      if (qrResp.getResponseCode() === 200) {
+        qrBlob = qrResp.getBlob().setName('qr.png');
+        inlineImages['qr_code'] = qrBlob;
+      }
+    } catch (_) {
+      qrBlob = null;
+    }
+
+    var namaEsc  = escapeHtml_(nama);
+    var venueEsc = escapeHtml_(venue);
+    var addrEsc  = escapeHtml_(address);
+
+    // Blok QR: gambar atau kode teks
+    var qrBlock;
+    if (qrBlob) {
+      qrBlock =
+        '<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 0 8px">' +
+        '<img src="cid:qr_code" width="' + qrSize + '" height="' + qrSize + '" alt="QR Code Tiket" ' +
+        'style="display:block;border:4px solid #cfa957;border-radius:4px;background:#fff">' +
+        '</td></tr>' +
+        '<tr><td align="center" style="padding:0 0 8px;font-family:\'Courier New\',monospace;font-size:18px;letter-spacing:4px;color:#cfa957">' +
+        escapeHtml_(id8.toUpperCase()) +
+        '</td></tr>' +
+        '<tr><td align="center" style="font-family:Georgia,serif;font-size:11px;color:#9b8c7a;padding-bottom:4px">' +
+        'Tunjukkan kode ini saat check-in' +
+        '</td></tr></table>';
+    } else {
+      qrBlock =
+        '<table width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 0 8px">' +
+        '<div style="display:inline-block;padding:20px 32px;border:4px solid #cfa957;border-radius:4px;' +
+        'background:#1a0710;font-family:\'Courier New\',monospace;font-size:28px;letter-spacing:6px;color:#cfa957">' +
+        escapeHtml_(id8.toUpperCase()) +
+        '</div>' +
+        '</td></tr>' +
+        '<tr><td align="center" style="font-family:Georgia,serif;font-size:11px;color:#9b8c7a;padding-bottom:4px">' +
+        'Kode tiket — tunjukkan saat check-in' +
+        '</td></tr></table>';
+    }
+
+    var htmlBody =
+      '<!DOCTYPE html><html lang="id"><head><meta charset="utf-8">' +
+      '<meta name="viewport" content="width=device-width,initial-scale=1"></head>' +
+      '<body style="margin:0;padding:0;background:#0e0508;font-family:Georgia,\'Times New Roman\',serif">' +
+
+      // Wrapper
+      '<table width="100%" cellpadding="0" cellspacing="0" style="background:#0e0508">' +
+      '<tr><td align="center" style="padding:24px 16px">' +
+
+      // Card
+      '<table width="480" cellpadding="0" cellspacing="0" style="max-width:480px;width:100%;' +
+      'background:#1a0710;border:1px solid #3b1a26;border-radius:8px;overflow:hidden">' +
+
+      // Header strip
+      '<tr><td style="background:#3b0b17;border-bottom:2px solid #cfa957;padding:28px 32px;text-align:center">' +
+      '<p style="margin:0 0 4px;font-family:Georgia,serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#9b8c7a">You Are Cordially Invited</p>' +
+      '<h1 style="margin:0 0 6px;font-size:22px;font-weight:bold;color:#cfa957;line-height:1.3">' +
+      escapeHtml_(eventName) + '</h1>' +
+      '<p style="margin:0;font-family:Georgia,serif;font-size:14px;font-style:italic;color:#bfc3cc">' +
+      '&ldquo;Unveiled Memories: One Last Night&rdquo;</p>' +
+      '</td></tr>' +
+
+      // Body
+      '<tr><td style="padding:28px 32px">' +
+
+      // Greeting
+      '<p style="margin:0 0 8px;font-size:13px;color:#9b8c7a">Kepada Yth.</p>' +
+      '<p style="margin:0 0 20px;font-size:20px;font-weight:bold;color:#ecdfd6">' + namaEsc + '</p>' +
+
+      // Invitation paragraph
+      '<p style="margin:0 0 24px;font-size:14px;line-height:1.75;color:#bfc3cc">' +
+      'Dengan penuh kebanggaan dan kehangatan, kami mengundang Anda untuk hadir dalam malam ' +
+      'perpisahan yang tak terlupakan — satu malam terakhir bersama, dibalut keindahan dan kenangan. ' +
+      'Kehadiran Anda akan menjadi bagian dari cerita yang selalu kami ingat.' +
+      '</p>' +
+
+      // Event detail box
+      '<table width="100%" cellpadding="0" cellspacing="0" style="border:1px solid #3b1a26;border-radius:6px;margin-bottom:24px">' +
+      '<tr><td style="padding:16px 20px">' +
+
+      '<table width="100%" cellpadding="0" cellspacing="0">' +
+
+      '<tr><td width="20" valign="top" style="padding:4px 10px 4px 0;font-size:16px">📅</td>' +
+      '<td style="padding:4px 0"><span style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#9b8c7a">Tanggal</span><br>' +
+      '<span style="font-size:14px;color:#ecdfd6">' + escapeHtml_(eventDate) + '</span></td></tr>' +
+
+      '<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:16px">🕔</td>' +
+      '<td style="padding:4px 0"><span style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#9b8c7a">Open Gate</span><br>' +
+      '<span style="font-size:14px;color:#ecdfd6">' + escapeHtml_(gateText) + '</span></td></tr>' +
+
+      '<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:16px">📍</td>' +
+      '<td style="padding:4px 0"><span style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#9b8c7a">Venue</span><br>' +
+      '<span style="font-size:14px;color:#ecdfd6">' + venueEsc + '</span><br>' +
+      '<span style="font-size:12px;color:#9b8c7a">' + addrEsc + '</span></td></tr>' +
+
+      '<tr><td valign="top" style="padding:4px 10px 4px 0;font-size:16px">🎭</td>' +
+      '<td style="padding:4px 0"><span style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#9b8c7a">Dresscode</span><br>' +
+      '<span style="font-size:14px;color:#cfa957;font-style:italic">Masquerade</span></td></tr>' +
+
+      '</table>' +
+      '</td></tr></table>' +
+
+      // Divider
+      '<hr style="border:none;border-top:1px solid #3b1a26;margin:0 0 24px">' +
+
+      // QR block
+      '<p style="margin:0 0 4px;text-align:center;font-size:11px;text-transform:uppercase;letter-spacing:2px;color:#9b8c7a">Tiket Digital Anda</p>' +
+      qrBlock +
+
+      // CTA buttons
+      '<table width="100%" cellpadding="0" cellspacing="0" style="margin-top:20px">' +
+      '<tr><td align="center" style="padding-bottom:12px">' +
+      '<a href="' + tiketUrl + '" style="display:inline-block;padding:12px 28px;background:#cfa957;' +
+      'color:#0e0508;font-weight:bold;text-decoration:none;border-radius:4px;font-size:13px;letter-spacing:1px">' +
+      'Buka Tiket Digital</a>' +
+      '</td></tr>' +
+
+      '<tr><td align="center" style="padding-bottom:12px">' +
+      '<a href="' + mapsUrl + '" style="display:inline-block;padding:10px 24px;border:1px solid #cfa957;' +
+      'color:#cfa957;text-decoration:none;border-radius:4px;font-size:13px">' +
+      'Petunjuk Arah</a>' +
+      '</td></tr>' +
+
+      '<tr><td align="center">' +
+      '<a href="' + calUrl + '" style="display:inline-block;padding:10px 24px;border:1px solid #3b1a26;' +
+      'color:#9b8c7a;text-decoration:none;border-radius:4px;font-size:12px">' +
+      'Simpan ke Google Calendar</a>' +
+      '</td></tr>' +
+      '</table>' +
+
+      // Footer
+      '<hr style="border:none;border-top:1px solid #3b1a26;margin:28px 0 16px">' +
+      '<p style="margin:0;font-size:11px;color:#5a4040;text-align:center;line-height:1.6">' +
+      'Email ini dikirim khusus untuk ' + namaEsc + '.<br>' +
+      'Jangan bagikan QR atau kode tiket kepada siapa pun.<br>' +
+      'Panitia Farewell Party HIMARIA 2026' +
+      '</p>' +
+
+      '</td></tr>' + // end Body td
+      '</table>' + // end Card
+      '</td></tr>' +
+      '</table>' + // end Wrapper
+      '</body></html>';
+
+    // Versi teks biasa
+    var plainBody = buildPlainTextEmail_(rowData, tiketUrl, mapsUrl);
+
+    var mailOptions = {
+      name:      senderName,
+      htmlBody:  htmlBody,
+      body:      plainBody
+    };
+    if (qrBlob) {
+      mailOptions.inlineImages = inlineImages;
+    }
+
+    MailApp.sendEmail(email, 'Invitation Letter \u00B7 Unveiled Memories: One Last Night', plainBody, mailOptions);
+    return true;
+
+  } catch (ex) {
+    writeLog_('EMAIL', (rowData && rowData.id) || '', 'ERROR', ex.message);
+    return false;
+  }
 }
 
 
-// ===================== HANDLER STUBS (R4 / R5) =====================
+// ---- Helper: bangun versi teks biasa email ----
 
-/** @stub — diimplementasikan di fase R4 */
+function buildPlainTextEmail_(rowData, tiketUrl, mapsUrl) {
+  var nama      = String(rowData.nama || '');
+  var eventName = prop_('EVENT_NAME')      || 'Farewell Party HIMARIA 2026';
+  var eventDate = prop_('EVENT_DATE_TEXT') || 'Sabtu, 19 Desember 2026';
+  var gateText  = prop_('GATE_TEXT')       || '17.30 WIB';
+  var venue     = prop_('VENUE')           || 'Ballroom Sagan Heritage Hotel Yogyakarta';
+  var address   = prop_('ADDRESS')         || 'Jalan Kartini 4, Terban, DIY 55223';
+  var id8       = String(rowData.id || '').substring(0, 8).toUpperCase();
+
+  return [
+    'INVITATION LETTER',
+    '"Unveiled Memories: One Last Night"',
+    '================================',
+    '',
+    'Kepada Yth. ' + nama + ',',
+    '',
+    'Dengan penuh kebanggaan dan kehangatan, kami mengundang Anda untuk hadir dalam malam',
+    'perpisahan yang tak terlupakan — satu malam terakhir bersama, dibalut keindahan dan kenangan.',
+    '',
+    '--- DETAIL ACARA ---',
+    'Acara   : ' + eventName,
+    'Tanggal : ' + eventDate,
+    'Open gate: ' + gateText,
+    'Venue   : ' + venue,
+    'Alamat  : ' + address,
+    'Dresscode: Masquerade',
+    '',
+    '--- TIKET DIGITAL ---',
+    'Kode tiket : ' + id8,
+    'Buka tiket : ' + tiketUrl,
+    '',
+    '--- PETUNJUK ARAH ---',
+    mapsUrl,
+    '',
+    '================================',
+    'Email ini dikirim khusus untuk ' + nama + '.',
+    'Jangan bagikan kode tiket kepada siapa pun.',
+    'Panitia Farewell Party HIMARIA 2026'
+  ].join('\n');
+}
+
+
+// ---- Helper: escape HTML untuk konten email ----
+
+function escapeHtml_(str) {
+  if (typeof str !== 'string') return '';
+  return str
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+
+// ===================== HANDLER: GUEST (R4) =====================
+
 function handleGuest(params) {
-  return err_('Fitur belum aktif');
+  var id = typeof params.id === 'string' ? params.id.trim() : '';
+
+  // Validasi format UUID
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id)) {
+    return err_('ID tidak valid');
+  }
+
+  var row = findReg_('id', id);
+  if (!row) {
+    return ok_({ ok: true, found: false, error: 'NOT_FOUND' });
+  }
+
+  // Hanya kembalikan nama dan status hadir — jangan bocorkan data lain
+  var hadir = String(row.rsvp || '') === 'Hadir';
+  return ok_({ nama: String(row.nama || ''), hadir: hadir });
 }
 
 /** @stub — diimplementasikan di fase R5 */
@@ -672,6 +947,131 @@ function sanitize_(val) {
   if (typeof val !== 'string') return val;
   if (/^[=+\-@]/.test(val)) return "'" + val;
   return val;
+}
+
+
+// ===================== MENU SPREADSHEET (R4) =====================
+
+function onOpen() {
+  SpreadsheetApp.getUi()
+    .createMenu('Undangan')
+    .addItem('Kirim ulang email yang belum terkirim', 'kirimUlangBelumTerkirim')
+    .addItem('Kirim ulang ke baris terpilih', 'kirimUlangBarisTerpilih')
+    .addToUi();
+}
+
+/**
+ * Iterasi semua baris Registrasi → cari yang rsvp=Hadir & email_terkirim=FALSE
+ * → kirim email → update kolom email_terkirim
+ */
+function kirimUlangBelumTerkirim() {
+  var sheet = sheetReg_();
+  if (!sheet) {
+    SpreadsheetApp.getUi().alert('Tab Registrasi tidak ditemukan.');
+    return;
+  }
+
+  var all = allReg_();
+  var sent = 0;
+  var failed = 0;
+
+  for (var i = 0; i < all.length; i++) {
+    var row = all[i];
+    var isHadir = String(row.rsvp || '') === 'Hadir';
+    var emailSent = row.email_terkirim;
+    // Anggap belum terkirim jika nilai falsy atau teks "FALSE"
+    var belumTerkirim = !emailSent || String(emailSent).toUpperCase() === 'FALSE';
+
+    if (!isHadir || !belumTerkirim) continue;
+
+    var ok = false;
+    try {
+      ok = sendInvitation(row);
+    } catch (_) {
+      ok = false;
+    }
+
+    try {
+      sheet.getRange(row._row, colReg_('email_terkirim')).setValue(ok);
+    } catch (_) {}
+
+    if (ok) sent++;
+    else failed++;
+  }
+
+  SpreadsheetApp.getUi().alert(
+    'Selesai.\n\nTerkirim : ' + sent + '\nGagal     : ' + failed
+  );
+}
+
+/**
+ * Kirim ulang email untuk baris yang sedang dipilih di Spreadsheet.
+ * Proses semua baris dalam selection yang rsvp=Hadir.
+ */
+function kirimUlangBarisTerpilih() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet().getActiveSheet();
+  var selection = sheet.getActiveRange();
+  if (!selection) {
+    SpreadsheetApp.getUi().alert('Pilih baris terlebih dahulu.');
+    return;
+  }
+
+  var startRow = selection.getRow();
+  var numRows  = selection.getNumRows();
+  var hdr      = sheet.getRange(1, 1, 1, sheet.getLastColumn()).getValues()[0];
+
+  var colId    = hdr.indexOf('id');
+  var colNama  = hdr.indexOf('nama');
+  var colEmail = hdr.indexOf('email');
+  var colRsvp  = hdr.indexOf('rsvp');
+  var colSent  = hdr.indexOf('email_terkirim');
+
+  if (colId === -1 || colEmail === -1) {
+    SpreadsheetApp.getUi().alert('Pastikan kursor berada di tab Registrasi.');
+    return;
+  }
+
+  var sent = 0;
+  var failed = 0;
+  var skipped = 0;
+
+  for (var r = startRow; r < startRow + numRows; r++) {
+    if (r === 1) { skipped++; continue; } // skip header
+    var rowData_ = sheet.getRange(r, 1, 1, hdr.length).getValues()[0];
+    var isHadir = String(rowData_[colRsvp] || '') === 'Hadir';
+
+    if (!isHadir) { skipped++; continue; }
+
+    var rowObj = {
+      id:          String(rowData_[colId]    || ''),
+      nama:        String(rowData_[colNama]  || ''),
+      email:       String(rowData_[colEmail] || ''),
+      departemen:  '',
+      rsvp:        'Hadir',
+      _row:        r
+    };
+    if (!rowObj.id || !rowObj.email) { skipped++; continue; }
+
+    var ok = false;
+    try {
+      ok = sendInvitation(rowObj);
+    } catch (_) {
+      ok = false;
+    }
+
+    if (colSent !== -1) {
+      try {
+        sheet.getRange(r, colSent + 1).setValue(ok);
+      } catch (_) {}
+    }
+
+    if (ok) sent++;
+    else failed++;
+  }
+
+  SpreadsheetApp.getUi().alert(
+    'Selesai.\n\nTerkirim : ' + sent + '\nGagal    : ' + failed + '\nDilewati : ' + skipped
+  );
 }
 
 

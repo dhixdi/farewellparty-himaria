@@ -223,6 +223,109 @@ Pastikan respons hanya berisi `{ok, status, emailSent}` atau `{ok: false, error}
 
 ---
 
+---
+
+## Tes R4: Email Invitation + Tiket Digital
+
+> ⚠️ Pastikan sudah deploy **versi baru** setelah menempel `Code.gs` terbaru!
+> Di Apps Script: **Deploy → Manage deployments → Edit → New version → Deploy**.
+
+### Tes R4-A: Kirim email undangan secara manual via console
+
+Buka situs di browser → F12 → Console, lalu tempel:
+
+```js
+// Ganti uuid dan email dengan data nyata dari sheet Registrasi
+api('rsvp', {
+  nama: 'Tes Kirim R4',
+  email: 'emailmu@gmail.com',
+  departemen: 'PI',
+  hadir: 'ya',
+  bukti: { mime: 'image/jpeg', data: '/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/wAARCAABAAEDASIAAhEBAxEB/8QAFAABAAAAAAAAAAAAAAAAAAAACf/EABQQAQAAAAAAAAAAAAAAAAAAAAD/xAAUAQEAAAAAAAAAAAAAAAAAAAAA/8QAFBEBAAAAAAAAAAAAAAAAAAAAAP/aAAwDAQACEQMRAD8AKwA//9k=' },
+  hp: '',
+  t: Date.now() - 10000,
+  requestId: 'test-r4'
+}).then(r => console.log(r))
+```
+
+**Harapan**: `{ ok: true, status: "registered", emailSent: true }`
+Cek inbox email: harus ada email dengan subject "Invitation Letter · Unveiled Memories: One Last Night".
+
+---
+
+### Tes R4-B: Verifikasi endpoint `guest`
+
+```js
+// Ambil UUID dari sheet Registrasi (kolom A), ganti di sini
+var testUuid = 'xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx';
+
+api('guest', { id: testUuid }).then(r => console.log(r))
+```
+
+**Harapan**:
+- Jika UUID terdaftar sebagai Hadir: `{ ok: true, nama: "Nama Peserta", hadir: true }`
+- Jika UUID tidak ada: `{ ok: true, found: false, error: "NOT_FOUND" }`
+- Jika format UUID salah: `{ ok: false, error: "ID tidak valid" }`
+
+---
+
+### Tes R4-C: Buka halaman tiket digital
+
+```
+https://<USERNAME>.github.io/<REPO>/tiket.html?id=<uuid-dari-sheet>
+```
+
+**Harapan:**
+1. Spinner loading muncul sesaat
+2. Kartu tiket tampil: nama peserta, QR code (isi = UUID), kode pendek (8 char), info acara
+3. Layar tidak mati (wakeLock aktif)
+
+Coba juga URL dengan UUID palsu:
+```
+tiket.html?id=00000000-0000-0000-0000-000000000000
+```
+Harus tampil pesan "Tiket Tidak Ditemukan".
+
+Coba URL tanpa parameter:
+```
+tiket.html
+```
+Harus langsung tampil pesan error (tanpa memanggil server).
+
+---
+
+### Tes R4-D: Menu kirim ulang di Spreadsheet
+
+1. Buka Spreadsheet → refresh halaman (Ctrl+R).
+2. Pastikan menu **Undangan** muncul di menu bar.
+3. Pilih **Undangan → Kirim ulang email yang belum terkirim**.
+   - Hanya baris dengan `rsvp = Hadir` dan `email_terkirim = FALSE` yang diproses.
+   - Muncul dialog: "Selesai. Terkirim: N | Gagal: M".
+4. Pilih satu baris di sheet, lalu **Undangan → Kirim ulang ke baris terpilih**.
+   - Email dikirim ulang untuk baris yang dipilih.
+
+---
+
+### Tes R4-E: Cek kuota email
+
+Di Apps Script Editor, jalankan fungsi berikut di console (Run → ▶):
+
+```js
+function cekKuota() {
+  Logger.log('Sisa kuota email: ' + MailApp.getRemainingDailyQuota());
+}
+```
+
+Kuota harian Google Workspace: 1500 email/hari. Akun pribadi: 100 email/hari.
+
+---
+
+### Tes R4-F: Email tanpa QR (simulasi UrlFetchApp gagal)
+
+Jika `api.qrserver.com` tidak dapat dijangkau (misalnya koneksi lambat), `sendInvitation()` tetap mengirim email dengan **blok kode teks** (8 karakter UUID) sebagai pengganti gambar QR. Email tidak gagal karena QR tidak wajib.
+
+---
+
 ## Contoh Payload Fase Berikutnya
 
 ### Check-in (fase R5)
