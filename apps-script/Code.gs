@@ -592,7 +592,10 @@ function sendInvitation(rowData) {
     try {
       var qrResp = UrlFetchApp.fetch(qrDataUrl, { muteHttpExceptions: true });
       if (qrResp.getResponseCode() === 200) {
-        qrBlob = qrResp.getBlob().setName('qr.png');
+        // Eksplisit set content-type PNG agar Gmail/Outlook tidak salah baca
+        qrBlob = qrResp.getBlob()
+          .setContentType('image/png')
+          .setName('qr.png');
         inlineImages['qr_code'] = qrBlob;
       }
     } catch (_) {
