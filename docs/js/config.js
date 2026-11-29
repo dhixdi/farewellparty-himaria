@@ -45,16 +45,16 @@ window.CONFIG = {
   DEPARTEMEN: ["PI", "KSK", "PSDM", "Sosial", "Akademik", "KOMINFO", "RIAL", "MIKAT", "EKRUS"],
 
   PAYMENT: {
-    bank:   "BANK CONTOH",
-    number: "1234567890",
-    holder: "NAMA BENDAHARA",
-    amount: "Rp 000.000"
+    bank:   "SeaBank",
+    number: "901959803423",
+    holder: "Adheanda Zafira Rajwa Gunawan",
+    amount: "Rp 75.000"
   },
 
   CONTACT: {
-    name:      "NAMA PANITIA",
-    wa:        "62800000000",
-    instagram: "himaria_ugm"
+    name:      "Dhean",
+    wa:        "081382228259",
+    instagram: ""
   },
 
   MUSIC: {
@@ -78,8 +78,7 @@ window.CONFIG = {
   ],
 
   DRESSCODE: {
-    pria:   ["dresscode-pria-01.jpg", "dresscode-pria-02.jpg", "dresscode-pria-03.jpg"],
-    wanita: ["dresscode-wanita-01.jpg", "dresscode-wanita-02.jpg", "dresscode-wanita-03.jpg"],
-    topeng: ["dresscode-topeng-01.jpg", "dresscode-topeng-02.jpg"]
+    foto: ["dresscode-01.jpg", "dresscode-02.jpg", "dresscode-03.jpg",
+           "dresscode-04.jpg", "dresscode-05.jpg", "dresscode-06.jpg"]
   }
 };

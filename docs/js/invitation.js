@@ -465,9 +465,9 @@
     inisialisasiLightbox();
 
     if (cfg.DRESSCODE) {
-      isiGaleriDresscode('dc-galeri-pria', 'Pria', cfg.DRESSCODE.pria);
-      isiGaleriDresscode('dc-galeri-wanita', 'Wanita', cfg.DRESSCODE.wanita);
-      isiGaleriDresscode('dc-galeri-topeng', 'Topeng', cfg.DRESSCODE.topeng);
+      // Satu galeri flat — semua foto tanpa pengelompokan gender/topeng
+      var semuaFoto = cfg.DRESSCODE.foto || [];
+      isiGaleriDresscode('dc-galeri-foto', 'Foto', semuaFoto);
     }
 
     var ct = cfg.CONTACT || {};

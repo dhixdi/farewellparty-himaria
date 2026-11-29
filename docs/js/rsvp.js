@@ -647,7 +647,7 @@
     var emailNote  = document.getElementById('sukses-email-note');
 
     if (state.hadir) {
-      var pesan = 'RSVP-mu berhasil tercatat! Kami tidak sabar untuk bertemu denganmu di malam yang penuh kenangan ini. Pantau emailmu untuk tiket masuk.';
+      var pesan = 'RSVP-mu berhasil tercatat! Kami tidak sabar untuk bertemu denganmu di malam yang penuh kenangan ini. Pantau emailmu untuk invitation letter dan juga folder spam.';
       if (pesanEl) pesanEl.textContent = pesan;
 
       if (emailNote) {

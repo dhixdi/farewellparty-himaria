@@ -683,7 +683,7 @@ function sendInvitation(rowData) {
 
       // Header strip
       '<tr><td style="background:#3b0b17;border-bottom:2px solid #cfa957;padding:28px 32px;text-align:center">' +
-      '<p style="margin:0 0 4px;font-family:Georgia,serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#9b8c7a">You Are Cordially Invited</p>' +
+      '<p style="margin:0 0 4px;font-family:Georgia,serif;font-size:11px;letter-spacing:3px;text-transform:uppercase;color:#9b8c7a">You Are Invited</p>' +
       '<h1 style="margin:0 0 6px;font-size:22px;font-weight:bold;color:#cfa957;line-height:1.3">' +
       escapeHtml_(eventName) + '</h1>' +
       '<p style="margin:0;font-family:Georgia,serif;font-size:14px;font-style:italic;color:#bfc3cc">' +

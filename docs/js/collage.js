@@ -142,13 +142,18 @@
       });
     });
 
-    // Hiasan (topeng melayang di kedalaman jauh)
+    // Hiasan (topeng PNG custom melayang di kedalaman jauh)
     HIASAN.forEach(function (h, idx) {
       const el = document.createElement('div');
       el.className = 'kolase-item item-hiasan';
       el.style.width = h.w + 'vw';
       el.style.setProperty('--t-jeda', (-idx * 1.15).toFixed(2) + 's');
-      el.innerHTML   = buatSvgTopeng('');
+      const imgHiasan = document.createElement('img');
+      imgHiasan.src = 'img/ornamen/topeng-ornamen.png';
+      imgHiasan.alt = '';
+      imgHiasan.setAttribute('aria-hidden', 'true');
+      imgHiasan.style.cssText = 'width:100%;height:auto;display:block;opacity:0.72;filter:drop-shadow(0 0 6px rgba(207,169,87,0.4))';
+      el.appendChild(imgHiasan);
       scene.appendChild(el);
       items.push({ el, zScene: h.z * DEPTH_MULT, xVw: h.x, yVh: h.y, rot: h.rot || 0, isHiasan: true });
     });
@@ -192,7 +197,7 @@
     items.forEach(function (item) {
       // Kamera maju ke arah -Z (currentCamZ negatif => effectiveZ naik positif => ZOOM IN)
       const effectiveZ = item.zScene - currentCamZ;
-      const maxZ = item.isLastCenter ? 220 : HIDE_BEYOND_Z;
+      const maxZ = item.isLastCenter ? 380 : HIDE_BEYOND_Z;
 
       // Sembunyikan jika sudah melewati kamera atau kolase sudah selesai dibersihkan di akhir
       if (effectiveZ > maxZ || (!item.isBersegel && p >= P_CLEAR_SELESAI)) {
@@ -219,7 +224,7 @@
 
       // Opacity: jauh redup, di fokus = 1, lewat fokus memudar halus
       let opac = 1;
-      const fadeStart = item.isLastCenter ? 60 : FADE_OUT_START;
+      const fadeStart = item.isLastCenter ? 100 : FADE_OUT_START;
       if (effectiveZ > fadeStart) {
         opac = Math.max(0, 1 - (effectiveZ - fadeStart) / (maxZ - fadeStart));
       } else if (effectiveZ < 0) {
