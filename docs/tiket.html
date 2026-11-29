@@ -16,9 +16,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cinzel+Decorative:wght@700&family=Cinzel:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 
-  <!-- QR Code library — pinned ke versi 1.0.0 -->
-  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js"></script>
-
   <!-- Styles -->
   <link rel="stylesheet" href="css/base.css">
 
@@ -253,10 +250,11 @@
     }
 
     .tiket-back:hover,
-    .tiket-back:focus {
+    .tiket-back:focus-visible {
       border-color: var(--emas);
       color: var(--emas);
-      outline: none;
+      outline: 2px solid var(--perak);
+      outline-offset: 3px;
     }
 
     /* ---- State: error ---- */
@@ -371,8 +369,10 @@
 
   </div><!-- /.tiket-wrapper -->
 
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
+  <!-- QR Code library (di-pin ke versi 1.0.0) & skrip non-blocking -->
+  <script src="https://cdn.jsdelivr.net/npm/qrcodejs@1.0.0/qrcode.min.js" defer></script>
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
   <script>
   (function () {
     'use strict';
@@ -436,12 +436,15 @@
     }
 
     /* ---- Main ---- */
-    var id = getIdFromUrl().trim();
+    function jalankan() {
+      var id = getIdFromUrl().trim();
 
-    if (!UUID_RE.test(id)) {
-      /* UUID tidak valid → langsung error, tidak perlu panggil server */
-      showState('state-error');
-    } else {
+      if (!UUID_RE.test(id)) {
+        /* UUID tidak valid → langsung error, tidak perlu panggil server */
+        showState('state-error');
+        return;
+      }
+
       /* UUID valid → panggil backend */
       api('guest', { id: id })
         .then(function (res) {
@@ -481,6 +484,12 @@
             'Pastikan koneksi internet Anda aktif, lalu muat ulang halaman.'
           );
         });
+    }
+
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', jalankan);
+    } else {
+      jalankan();
     }
 
   })();

@@ -61,6 +61,7 @@
   function tanganiGagal() {
     gagalMuat = true;
     sedangMenyala = false;
+    if (btnPlay) btnPlay.classList.remove('sedang-putar');
     hentikanFade();
     sembunyikanKontrol();
   }
@@ -213,11 +214,14 @@
       btnMute.setAttribute('aria-pressed', String(isMuted));
       btnMute.setAttribute('aria-label', isMuted ? 'Nyalakan suara musik' : 'Bisukan musik');
     }
+    if (btnPlay) {
+      btnPlay.classList.toggle('sedang-putar', isPlaying);
+      btnPlay.setAttribute('aria-pressed', String(isPlaying));
+      btnPlay.setAttribute('aria-label', isPlaying ? 'Jeda musik' : 'Putar musik');
+    }
     if (btnPlay && ikonPlay && ikonPause) {
       ikonPlay.style.display  = isPlaying ? 'none' : '';
       ikonPause.style.display = isPlaying ? '' : 'none';
-      btnPlay.setAttribute('aria-pressed', String(isPlaying));
-      btnPlay.setAttribute('aria-label', isPlaying ? 'Jeda musik' : 'Putar musik');
     }
   }
 

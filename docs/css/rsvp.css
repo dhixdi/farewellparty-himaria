@@ -135,7 +135,7 @@
   font-size: .6rem;
   letter-spacing: .05em;
   color: var(--perak);
-  opacity: .5;
+  opacity: .84;
   white-space: nowrap;
   transition: color .3s, opacity .3s;
 }
@@ -348,9 +348,9 @@
 
 .form-hint {
   font-family: var(--font-teks);
-  font-size: .78rem;
+  font-size: .82rem;
   color: var(--perak);
-  opacity: .7;
+  opacity: .88;
   margin: .2rem 0 .6rem;
 }
 
@@ -484,9 +484,9 @@
 }
 
 .pilihan-hadir__btn small {
-  font-size: .72rem;
+  font-size: .74rem;
   color: var(--perak);
-  opacity: .7;
+  opacity: .88;
 }
 
 .pilihan-hadir__ikon {
@@ -498,7 +498,8 @@
 .pilihan-hadir__btn:focus-visible {
   border-color: var(--emas);
   background: rgba(207, 169, 87, .08);
-  outline: none;
+  outline: 2px solid var(--perak);
+  outline-offset: 2px;
 }
 
 .pilihan-hadir__btn[aria-pressed="true"] {
@@ -586,7 +587,8 @@
 .btn-salin:focus-visible {
   background: rgba(207, 169, 87, .12);
   border-color: var(--emas);
-  outline: none;
+  outline: 2px solid var(--perak);
+  outline-offset: 2px;
 }
 
 .btn-salin--tersalin {
@@ -627,7 +629,8 @@
 .upload-dropzone:focus-visible {
   border-color: var(--emas);
   background: rgba(207, 169, 87, .05);
-  outline: none;
+  outline: 2px solid var(--perak);
+  outline-offset: 2px;
 }
 
 .upload-dropzone--drag {
@@ -642,15 +645,15 @@
   gap: .5rem;
   padding: 1.5rem 1rem;
   color: var(--perak);
-  opacity: .7;
+  opacity: .9;
   text-align: center;
   pointer-events: none;
   font-family: var(--font-teks);
-  font-size: .85rem;
+  font-size: .88rem;
 }
 
 .upload-dropzone__inner svg {
-  opacity: .6;
+  opacity: .75;
 }
 
 .upload-preview {
@@ -676,22 +679,22 @@
 
 .upload-preview__hapus {
   position: absolute;
-  top: .4rem;
-  right: .4rem;
-  width: 28px;
-  height: 28px;
+  top: .25rem;
+  right: .25rem;
+  width: 44px;
+  height: 44px;
   border-radius: 50%;
-  background: rgba(0,0,0,.7);
-  border: 1px solid rgba(207, 169, 87, .4);
-  color: var(--perak);
+  background: rgba(14, 5, 8, .86);
+  border: 1px solid rgba(207, 169, 87, .55);
+  color: var(--teks);
   cursor: pointer;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: .75rem;
+  font-size: .95rem;
   line-height: 1;
   padding: 0;
-  transition: background .2s;
+  transition: background .2s, border-color .2s;
 }
 
 .upload-preview__hapus:hover {
@@ -701,9 +704,9 @@
 
 .upload-preview__info {
   font-family: var(--font-teks);
-  font-size: .75rem;
+  font-size: .78rem;
   color: var(--perak);
-  opacity: .6;
+  opacity: .86;
   margin: 0;
 }
 
@@ -789,9 +792,9 @@
 
 .sukses-email-note {
   font-family: var(--font-teks);
-  font-size: .8rem;
+  font-size: .82rem;
   color: var(--perak);
-  opacity: .7;
+  opacity: .88;
   font-style: italic;
   max-width: 300px;
   margin: 0;
@@ -821,9 +824,9 @@
   text-align: center;
   padding: 1rem;
   font-family: var(--font-teks);
-  font-size: .75rem;
+  font-size: .78rem;
   color: var(--perak);
-  opacity: .4;
+  opacity: .82;
   position: relative;
   z-index: 1;
 }

@@ -7,10 +7,13 @@
   <meta name="robots" content="noindex,nofollow">
 
   <!-- Open Graph -->
-  <meta property="og:type" content="website">
-  <meta property="og:title" content="RSVP — Unveiled Memories: One Last Night">
+  <meta property="og:type"        content="website">
+  <meta property="og:url"         content="https://dhixdi.github.io/farewellparty-himaria/rsvp.html">
+  <meta property="og:title"       content="RSVP — Unveiled Memories: One Last Night">
   <meta property="og:description" content="Isi RSVP Farewell Party HIMARIA 2026 — Kabinet Arkapranata, UGM.">
-  <meta property="og:image" content="img/og-cover.jpg">
+  <meta property="og:image"       content="https://dhixdi.github.io/farewellparty-himaria/img/og-cover.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
 
   <!-- Favicon SVG topeng -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 60' fill='none' stroke='%23cfa957' stroke-width='2'%3E%3Cpath d='M7 26c10-11 23-13 35-7 3 2 14 2 16 0 12-6 25-4 35 7-2 14-13 24-27 21-6-1-10-6-12-10-2 5-6 9-12 10-14 3-25-7-27-21z' fill='%235a1426'/%3E%3Cellipse cx='32' cy='30' rx='10' ry='6' fill='%230e0508'/%3E%3Cellipse cx='68' cy='30' rx='10' ry='6' fill='%230e0508'/%3E%3C/svg%3E">
@@ -219,7 +222,7 @@
               <p>Ketuk untuk memilih foto<br><small>atau seret file ke sini</small></p>
             </div>
             <div class="upload-preview" id="upload-preview" hidden>
-              <img id="preview-img" alt="Preview bukti transfer" src="">
+              <img id="preview-img" alt="Preview bukti transfer">
               <button class="upload-preview__hapus" id="btn-hapus-foto" type="button" aria-label="Hapus foto">&#10005;</button>
               <p class="upload-preview__info" id="preview-info"></p>
             </div>
@@ -252,7 +255,7 @@
           </div>
           <div class="nota-emas__badge" id="sum-hadir-badge"></div>
           <div class="nota-emas__bukti-wrap" id="sum-bukti-wrap" hidden>
-            <img id="sum-bukti-img" alt="Preview bukti transfer" src="" class="nota-emas__bukti-thumb">
+            <img id="sum-bukti-img" alt="Preview bukti transfer" class="nota-emas__bukti-thumb">
             <span class="nota-emas__bukti-label">Bukti transfer terlampir</span>
           </div>
         </div>
@@ -304,9 +307,9 @@
     <p>Farewell Party HIMARIA 2026 &mdash; Kabinet Arkapranata</p>
   </footer>
 
-  <!-- Scripts -->
-  <script src="js/config.js"></script>
-  <script src="js/api.js"></script>
-  <script src="js/rsvp.js"></script>
+  <!-- Scripts (defer agar tidak memblokir render) -->
+  <script src="js/config.js" defer></script>
+  <script src="js/api.js" defer></script>
+  <script src="js/rsvp.js" defer></script>
 </body>
 </html>

@@ -7,13 +7,26 @@
   <title>Unveiled Memories: One Last Night — HIMARIA UGM</title>
 
   <!-- OG / SEO -->
-  <meta property="og:title"       content="Unveiled Memories: One Last Night">
-  <meta property="og:description" content="Farewell Party Kabinet Arkapranata HIMARIA UGM · Sabtu, 19 Desember 2026">
-  <meta property="og:type"        content="website">
-  <meta name="description"        content="Farewell Party Kabinet Arkapranata HIMARIA UGM. Sabtu, 19 Desember 2026, Ballroom Sagan Heritage Hotel Yogyakarta.">
+  <meta property="og:site_name"        content="Farewell Party HIMARIA 2026">
+  <meta property="og:locale"           content="id_ID">
+  <meta property="og:type"             content="website">
+  <meta property="og:url"              content="https://dhixdi.github.io/farewellparty-himaria/">
+  <meta property="og:title"            content="Unveiled Memories: One Last Night">
+  <meta property="og:description"      content="Farewell Party Kabinet Arkapranata HIMARIA UGM · Sabtu, 19 Desember 2026, Ballroom Sagan Heritage Hotel Yogyakarta.">
+  <meta property="og:image"            content="https://dhixdi.github.io/farewellparty-himaria/img/og-cover.jpg">
+  <meta property="og:image:secure_url" content="https://dhixdi.github.io/farewellparty-himaria/img/og-cover.jpg">
+  <meta property="og:image:type"       content="image/jpeg">
+  <meta property="og:image:width"      content="1200">
+  <meta property="og:image:height"     content="630">
+  <meta property="og:image:alt"        content="Unveiled Memories: One Last Night — Farewell Party HIMARIA 2026">
+  <meta name="twitter:card"            content="summary_large_image">
+  <meta name="twitter:title"           content="Unveiled Memories: One Last Night">
+  <meta name="twitter:description"     content="Farewell Party Kabinet Arkapranata HIMARIA UGM · Sabtu, 19 Desember 2026.">
+  <meta name="twitter:image"           content="https://dhixdi.github.io/farewellparty-himaria/img/og-cover.jpg">
+  <meta name="description"             content="Farewell Party Kabinet Arkapranata HIMARIA UGM. Sabtu, 19 Desember 2026, Ballroom Sagan Heritage Hotel Yogyakarta.">
 
   <!-- Favicon -->
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><path d='M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z' fill='%235a1426'/></svg>">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 160'><path d='M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-90 62-18-4-34-14-40-28-6 14-22 24-40 28-50 8-84-22-90-62z' fill='%235a1426' stroke='%23cfa957' stroke-width='6' stroke-linejoin='round'/></svg>">
 
   <!-- Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -22,10 +35,13 @@
 
   <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
-  <link rel="stylesheet" href="css/collage.css?v=3">
-  <link rel="stylesheet" href="css/invitation.css?v=6">
+  <link rel="stylesheet" href="css/collage.css?v=4">
+  <link rel="stylesheet" href="css/invitation.css?v=7">
 </head>
 <body>
+
+<!-- Partikel Debu Emas Halus (canvas ringan, adaptif FPS & reduced-motion) -->
+<canvas id="debu-emas" class="debu-emas" aria-hidden="true"></canvas>
 
 <!-- Preloader -->
 <div id="preloader" class="preloader" role="status" aria-label="Memuat halaman">
@@ -87,8 +103,16 @@
       <!-- (d) Undangan Bersegel — z=-1680 -->
       <div id="item-bersegel" class="kolase-item item-bersegel">
         <div class="bersegel-amplop">
+          <div class="bingkai-sudut" aria-hidden="true"></div>
           <div class="bersegel-lipatan" aria-hidden="true"></div>
           <p class="bersegel-teks">Undangan Khusus</p>
+          <svg class="bersegel-filigree" viewBox="0 0 200 16" fill="none" aria-hidden="true">
+            <line x1="0" y1="8" x2="78" y2="8" stroke="#cfa957" stroke-width="0.8" opacity="0.55"/>
+            <circle cx="90" cy="8" r="2.2" stroke="#cfa957" stroke-width="0.8" opacity="0.75"/>
+            <polygon points="100,3 105,8 100,13 95,8" fill="#cfa957" opacity="0.85"/>
+            <circle cx="110" cy="8" r="2.2" stroke="#cfa957" stroke-width="0.8" opacity="0.75"/>
+            <line x1="122" y1="8" x2="200" y2="8" stroke="#cfa957" stroke-width="0.8" opacity="0.55"/>
+          </svg>
           <button id="btn-buka-undangan" type="button" tabindex="-1" aria-label="Buka undangan">
             <svg class="segel-lilin" viewBox="0 0 80 80" fill="none" aria-hidden="true">
               <circle cx="40" cy="40" r="34" fill="#5a1426" stroke="#cfa957" stroke-width="1.5"/>
@@ -496,16 +520,27 @@
     </svg>
   </button>
 
-  <button id="btn-musik-play" class="musik-btn" type="button" aria-label="Putar musik" aria-pressed="false">
-    <!-- Ikon Play -->
-    <svg class="ikon-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" aria-hidden="true">
-      <polygon points="7 4 20 12 7 20 7 4"/>
-    </svg>
-    <!-- Ikon Pause -->
-    <svg class="ikon-pause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" style="display:none" aria-hidden="true">
-      <rect x="6" y="4" width="4" height="16" rx="1"/>
-      <rect x="14" y="4" width="4" height="16" rx="1"/>
-    </svg>
+  <button id="btn-musik-play" class="musik-btn musik-btn--topeng" type="button" aria-label="Putar musik" aria-pressed="false">
+    <!-- Topeng masquerade yang berputar pelan saat musik menyala -->
+    <span class="musik-topeng-cincin" aria-hidden="true">
+      <svg class="ikon-topeng" viewBox="0 0 300 160" fill="none" stroke="currentColor" stroke-width="11" stroke-linejoin="round" stroke-linecap="round">
+        <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-90 62-18-4-34-14-40-28-6 14-22 24-40 28-50 8-84-22-90-62z" fill="#5a1426"/>
+        <ellipse cx="98" cy="82" rx="28" ry="16" fill="#0e0508"/>
+        <ellipse cx="202" cy="82" rx="28" ry="16" fill="#0e0508"/>
+        <circle cx="150" cy="24" r="9" fill="currentColor" stroke="none"/>
+      </svg>
+    </span>
+    <span class="musik-status-lencana" aria-hidden="true">
+      <!-- Ikon Play -->
+      <svg class="ikon-play" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round">
+        <polygon points="7 4 20 12 7 20 7 4"/>
+      </svg>
+      <!-- Ikon Pause -->
+      <svg class="ikon-pause" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" style="display:none">
+        <rect x="6" y="4" width="4" height="16" rx="1"/>
+        <rect x="14" y="4" width="4" height="16" rx="1"/>
+      </svg>
+    </span>
   </button>
 
   <button id="musik-petunjuk" class="musik-petunjuk" type="button">Ketuk &#9654; untuk musik</button>
@@ -578,17 +613,18 @@
 <!-- Lightbox Dresscode (perbesar foto saat diklik) -->
 <div id="dc-lightbox" class="dc-lightbox" hidden role="dialog" aria-modal="true" aria-label="Pratinjau foto dresscode">
   <button id="dc-lightbox-tutup" class="dc-lightbox-tutup" type="button" aria-label="Tutup pratinjau">&times;</button>
-  <img id="dc-lightbox-img" class="dc-lightbox-img" src="" alt="">
+  <img id="dc-lightbox-img" class="dc-lightbox-img" alt="">
   <p id="dc-lightbox-cap" class="dc-lightbox-cap"></p>
 </div>
 
-<!-- Scripts -->
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/music.js?v=1"></script>
-<script src="js/countdown.js?v=1"></script>
-<script src="js/collage.js?v=4"></script>
-<script src="js/invitation.js?v=6"></script>
+<!-- Scripts (defer agar tidak memblokir render HTML) -->
+<script src="js/config.js" defer></script>
+<script src="js/api.js" defer></script>
+<script src="js/music.js?v=2" defer></script>
+<script src="js/countdown.js?v=2" defer></script>
+<script src="js/collage.js?v=5" defer></script>
+<script src="js/invitation.js?v=7" defer></script>
+<script src="js/effects.js?v=1" defer></script>
 
 </body>
 </html>

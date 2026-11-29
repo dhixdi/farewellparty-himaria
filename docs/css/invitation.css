@@ -135,6 +135,17 @@ html.mode-undangan {
     var(--hitam);
 }
 
+/* Canvas Debu Emas Halus (T7) */
+.debu-emas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 15;
+  opacity: 0.78;
+}
+
 /* Tiap section: tinggi penuh, center */
 .shell-undangan .section {
   scroll-snap-align: start;
@@ -147,6 +158,28 @@ html.mode-undangan {
   justify-content: center;
   padding: 2.5rem 1.25rem calc(var(--menu-h) + 2rem);
   text-align: center;
+  isolation: isolate;
+  overflow-x: clip;
+}
+
+/* Cahaya lilin marun-emas berkedip pelan di belakang kartu (transform + opacity saja) */
+.shell-undangan .section::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 72% 52% at 50% 42%, rgba(90, 20, 38, 0.44) 0%, rgba(207, 169, 87, 0.09) 38%, transparent 74%);
+  transform-origin: 50% 45%;
+  will-change: transform, opacity;
+  animation: cahaya-lilin 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes cahaya-lilin {
+  0%   { opacity: 0.62; transform: scale(0.985); }
+  50%  { opacity: 1;    transform: scale(1.03); }
+  100% { opacity: 0.72; transform: scale(1); }
 }
 
 /* Pembatas tipis antar section */
@@ -157,6 +190,7 @@ html.mode-undangan {
 /* Bingkai ornamen konsisten untuk tiap section */
 .section-bingkai {
   position: relative;
+  z-index: 1;
   width: 100%;
   min-height: calc(100svh - var(--menu-h) - 5.5rem);
   display: flex;
@@ -1066,9 +1100,9 @@ html.mode-undangan {
   border: 1px solid transparent;
   border-radius: 8px;
   background: none;
-  color: var(--perak);
-  opacity: 0.58;
-  transition: opacity 0.25s ease, color 0.25s ease, background 0.25s ease, border-color 0.25s ease, flex-grow 0.25s ease;
+  color: #b4bac6;
+  opacity: 1;
+  transition: color 0.25s ease, background 0.25s ease, border-color 0.25s ease, flex-grow 0.25s ease;
   -webkit-tap-highlight-color: transparent;
 }
 
@@ -1093,10 +1127,9 @@ html.mode-undangan {
 
 /* Tab aktif */
 .menu-tab.tab-aktif {
-  flex-grow: 1.35;
+  flex-grow: 1.15;
   color: var(--emas);
-  opacity: 1;
-  background: rgba(90, 20, 38, 0.48);
+  background: rgba(90, 20, 38, 0.56);
   border-color: var(--emas-redup);
 }
 
@@ -1105,20 +1138,16 @@ html.mode-undangan {
   opacity: 1;
 }
 
-/* ≥420px: semua label boleh tampil */
+/* ≥420px: semua label boleh tampil dengan kontras terbaca */
 @media (min-width: 420px) {
   .menu-tab.tab-aktif {
-    flex-grow: 1.1;
+    flex-grow: 1.08;
   }
 
   .menu-tab-label {
     font-size: clamp(0.45rem, 1.35vw, 0.56rem);
     letter-spacing: 0.02em;
     max-height: 1.2em;
-    opacity: 0.7;
-  }
-
-  .menu-tab.tab-aktif .menu-tab-label {
     opacity: 1;
   }
 }
@@ -1171,19 +1200,81 @@ html.mode-undangan {
   pointer-events: none;
 }
 
+/* Tombol musik topeng yang berputar pelan saat musik menyala (T7) */
+.musik-btn--topeng {
+  position: relative;
+  overflow: visible;
+}
+
+.musik-topeng-cincin {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px dashed rgba(207, 169, 87, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.musik-topeng-cincin .ikon-topeng {
+  width: 23px;
+  height: auto;
+}
+
+.musik-btn--topeng.sedang-putar {
+  box-shadow: 0 0 18px rgba(207, 169, 87, 0.42), 0 4px 16px rgba(0, 0, 0, 0.55);
+  border-color: var(--emas);
+}
+
+.musik-btn--topeng.sedang-putar .musik-topeng-cincin {
+  border-color: rgba(207, 169, 87, 0.85);
+  animation: topeng-putar 10s linear infinite;
+}
+
+@keyframes topeng-putar {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.musik-status-lencana {
+  position: absolute;
+  right: -3px;
+  bottom: -3px;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  background: var(--emas);
+  color: var(--hitam);
+  border: 1px solid var(--hitam);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+}
+
+.musik-status-lencana svg {
+  width: 9px;
+  height: 9px;
+}
+
 /* Petunjuk musik (?buka=1) — sejajar tepat dengan tombol play/pause di bawah */
 .musik-petunjuk {
   position: absolute;
   right: calc(var(--musik-btn) + 10px);
-  bottom: 4px;
+  bottom: 0;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
   font-family: var(--font-label);
-  font-size: 0.65rem;
+  font-size: 0.68rem;
   letter-spacing: 0.08em;
   color: var(--emas);
   background: rgba(14, 5, 8, 0.94);
   border: 1px solid var(--emas-redup);
-  border-radius: 4px;
-  padding: 0.45rem 0.75rem;
+  border-radius: 6px;
+  padding: 0.45rem 0.85rem;
   white-space: nowrap;
   opacity: 0;
   pointer-events: none;
@@ -1231,6 +1322,12 @@ html.mode-undangan {
    6. REDUCED MOTION
    ========================================================== */
 @media (prefers-reduced-motion: reduce) {
+  .debu-emas {
+    display: none !important;
+  }
+
+  .shell-undangan .section::before,
+  .musik-btn--topeng.sedang-putar .musik-topeng-cincin,
   .segel-animasi .segel-lilin,
   .bersegel-lipatan,
   .tirai-transisi,

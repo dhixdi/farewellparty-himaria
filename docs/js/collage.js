@@ -30,10 +30,10 @@
 
   /* ── SVG topeng (inline, dipakai ulang) ─────────────────── */
   function buatSvgTopeng(attrs) {
-    return `<svg viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" aria-hidden="true" ${attrs || ''}>
-      <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z" fill="#5a1426"/>
-      <ellipse cx="95" cy="82" rx="30" ry="17" fill="#0e0508"/>
-      <ellipse cx="205" cy="82" rx="30" ry="17" fill="#0e0508"/>
+    return `<svg viewBox="0 0 300 160" fill="none" stroke="#cfa957" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" ${attrs || ''}>
+      <path d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-90 62-18-4-34-14-40-28-6 14-22 24-40 28-50 8-84-22-90-62z" fill="#5a1426"/>
+      <ellipse cx="98" cy="82" rx="30" ry="17" fill="#0e0508"/>
+      <ellipse cx="202" cy="82" rx="30" ry="17" fill="#0e0508"/>
       <path d="M150 20v22M120 28l8 18M180 28l-8 18M60 56c14-8 30-10 44-6M240 56c-14-8-30-10-44-6" stroke="#bfc3cc"/>
       <circle cx="150" cy="16" r="4" fill="#cfa957"/>
     </svg>`;
@@ -109,7 +109,7 @@
       const img = document.createElement('img');
       img.src   = 'img/kolase/' + p.file;
       img.alt   = p.caption || ('Foto ' + String(i + 1).padStart(2, '0'));
-      img.loading = 'lazy';
+      img.loading = i < 3 ? 'eager' : 'lazy';
       img.decoding = 'async';
 
       const nomor = String(i + 1).padStart(2, '0');
@@ -142,11 +142,12 @@
       });
     });
 
-    // Hiasan
-    HIASAN.forEach(function (h) {
+    // Hiasan (topeng melayang di kedalaman jauh)
+    HIASAN.forEach(function (h, idx) {
       const el = document.createElement('div');
       el.className = 'kolase-item item-hiasan';
       el.style.width = h.w + 'vw';
+      el.style.setProperty('--t-jeda', (-idx * 1.15).toFixed(2) + 's');
       el.innerHTML   = buatSvgTopeng('');
       scene.appendChild(el);
       items.push({ el, zScene: h.z * DEPTH_MULT, xVw: h.x, yVh: h.y, rot: h.rot || 0, isHiasan: true });

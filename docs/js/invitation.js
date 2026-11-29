@@ -350,12 +350,20 @@
     return div;
   }
 
-  /* ── Lightbox sederhana dresscode ───────────────────────── */
+  /* ── Lightbox sederhana dresscode (dengan focus trap aksesibel) */
+  function aturLatarInert(aktif) {
+    var kontrol = document.getElementById('musik-kontrol');
+    [shellUndangan, menuBawah, kontrol].forEach(function (el) {
+      if (el && 'inert' in el) el.inert = aktif;
+    });
+  }
+
   function tutupLightbox() {
     var lb = document.getElementById('dc-lightbox');
     var lbImg = document.getElementById('dc-lightbox-img');
     if (!lb || lb.hidden) return;
     lb.hidden = true;
+    aturLatarInert(false);
     if (lbImg) lbImg.removeAttribute('src');
     if (lightboxFokusLalu && typeof lightboxFokusLalu.focus === 'function') {
       lightboxFokusLalu.focus();
@@ -375,6 +383,7 @@
     lbImg.alt = alt || label || 'Foto dresscode';
     if (lbCap) lbCap.textContent = label || '';
     lb.hidden = false;
+    aturLatarInert(true);
     if (btnTutup) btnTutup.focus();
   }
 
@@ -388,7 +397,13 @@
       if (e.target === lb) tutupLightbox();
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !lb.hidden) tutupLightbox();
+      if (lb.hidden) return;
+      if (e.key === 'Escape') {
+        tutupLightbox();
+      } else if (e.key === 'Tab' && btnTutup) {
+        e.preventDefault();
+        btnTutup.focus();
+      }
     });
   }
 

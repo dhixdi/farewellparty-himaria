@@ -67,6 +67,26 @@ html, body {
   perspective-origin: 50% 50%;
 }
 
+/* Cahaya lilin marun-emas berkedip pelan di kedalaman stage (T7) */
+.kolase-stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background:
+    radial-gradient(ellipse 64% 52% at 50% 45%, rgba(207, 169, 87, 0.14) 0%, rgba(90, 20, 38, 0.36) 44%, transparent 74%);
+  transform-origin: 50% 45%;
+  will-change: transform, opacity;
+  animation: kolase-lilin 6.5s ease-in-out infinite alternate;
+}
+
+@keyframes kolase-lilin {
+  0%   { opacity: 0.65; transform: scale(0.985); }
+  50%  { opacity: 0.96; transform: scale(1.025); }
+  100% { opacity: 0.72; transform: scale(1); }
+}
+
 /* Vignette overlay */
 .kolase-stage::after {
   content: "";
@@ -197,7 +217,7 @@ html, body {
 .foto-placeholder svg {
   width: 36px;
   height: auto;
-  opacity: 0.35;
+  opacity: 0.45;
 }
 
 .foto-placeholder span {
@@ -205,7 +225,7 @@ html, body {
   font-size: 0.7rem;
   letter-spacing: 0.15em;
   color: var(--emas);
-  opacity: 0.5;
+  opacity: 0.88;
   text-transform: uppercase;
 }
 
@@ -230,9 +250,9 @@ html, body {
   opacity: 1;
 }
 
-/* ---------- Item Hiasan (topeng SVG) ---------- */
+/* ---------- Item Hiasan (topeng SVG melayang di kedalaman jauh) ---------- */
 .item-hiasan {
-  opacity: 0.18;
+  opacity: 0.24;
   pointer-events: none;
   user-select: none;
 }
@@ -240,6 +260,13 @@ html, body {
 .item-hiasan svg {
   width: 100%;
   height: auto;
+  will-change: transform;
+  animation: topeng-melayang 7s ease-in-out var(--t-jeda, 0s) infinite alternate;
+}
+
+@keyframes topeng-melayang {
+  from { transform: translateY(-6px) rotate(-1.5deg); }
+  to   { transform: translateY(6px) rotate(1.5deg); }
 }
 
 /* ---------- Undangan Bersegel ---------- */
@@ -257,6 +284,8 @@ html, body {
 .bersegel-amplop {
   width: 100%;
   border: 1px solid var(--emas-sedang);
+  outline: 1px solid rgba(207, 169, 87, 0.12);
+  outline-offset: -10px;
   background: linear-gradient(160deg, rgba(90,20,38,0.92), rgba(14,5,8,0.96));
   box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 36px rgba(207,169,87,0.14);
   padding: clamp(2.5rem, 7vw, 3.75rem) clamp(1.75rem, 5vw, 2.5rem);
@@ -265,7 +294,7 @@ html, body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.25rem;
+  gap: 1.15rem;
 }
 
 .bersegel-amplop::before {
@@ -275,6 +304,47 @@ html, body {
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--emas), transparent);
   opacity: 0.75;
+}
+
+.bersegel-amplop .bingkai-sudut::before,
+.bersegel-amplop .bingkai-sudut::after {
+  content: "";
+  position: absolute;
+  width: 22px;
+  height: 22px;
+  border-color: var(--emas);
+  border-style: solid;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.bersegel-amplop .bingkai-sudut::before {
+  top: 8px; right: 8px;
+  border-width: 1.5px 1.5px 0 0;
+}
+
+.bersegel-amplop .bingkai-sudut::after {
+  bottom: 8px; left: 8px;
+  border-width: 0 0 1.5px 1.5px;
+}
+
+.bersegel-amplop::after {
+  content: "";
+  position: absolute;
+  bottom: 8px; right: 8px;
+  width: 22px;
+  height: 22px;
+  border-color: var(--emas);
+  border-style: solid;
+  border-width: 0 1.5px 1.5px 0;
+  opacity: 0.65;
+  pointer-events: none;
+}
+
+.bersegel-filigree {
+  width: min(65%, 185px);
+  height: auto;
+  opacity: 0.78;
 }
 
 .bersegel-teks {
@@ -331,30 +401,37 @@ html, body {
   text-transform: uppercase;
 }
 
-/* ---------- Tombol Lewati ---------- */
+/* ---------- Tombol Lewati (tap target >= 44px & kontras AA) ---------- */
 #btn-lewati {
   position: fixed;
-  bottom: calc(1rem + var(--safe-bottom));
-  right: 1rem;
+  bottom: calc(0.85rem + var(--safe-bottom));
+  right: 0.85rem;
   z-index: 100;
+  min-width: 44px;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   font-family: var(--font-label);
-  font-size: 0.65rem;
-  letter-spacing: 0.15em;
-  color: var(--perak);
+  font-size: 0.72rem;
+  letter-spacing: 0.14em;
+  color: var(--teks);
   text-decoration: none;
   text-transform: uppercase;
-  opacity: 0.55;
-  transition: opacity 0.3s ease;
-  padding: 0.4rem 0.5rem;
+  opacity: 0.9;
+  transition: opacity 0.3s ease, border-color 0.2s ease, background 0.2s ease;
+  padding: 0.55rem 0.95rem;
   cursor: pointer;
-  background: none;
-  border: none;
+  background: rgba(14, 5, 8, 0.72);
+  border: 1px solid var(--emas-redup);
+  border-radius: 999px;
 }
 
 #btn-lewati:hover,
 #btn-lewati:focus-visible {
   opacity: 1;
-  outline: 1px solid var(--emas-redup);
+  border-color: var(--emas);
+  background: rgba(59, 11, 23, 0.85);
 }
 
 /* ---------- Petunjuk Scroll ---------- */
@@ -378,10 +455,10 @@ html, body {
 
 .petunjuk-scroll span {
   font-family: var(--font-label);
-  font-size: 0.6rem;
+  font-size: 0.68rem;
   letter-spacing: 0.2em;
   color: var(--emas);
-  opacity: 0.6;
+  opacity: 0.92;
   text-transform: uppercase;
 }
 
@@ -466,6 +543,8 @@ html, body {
   .preloader { display: none; }
   .kolase-reduced { display: flex; }
   #btn-lewati { display: none; }
+  .kolase-stage::before,
+  .item-hiasan svg { animation: none !important; }
 }
 
 /* ---------- Desktop — centred column ---------- */
