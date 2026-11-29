@@ -262,7 +262,7 @@
       setTeks('event-tahun', String(wibMulai.getUTCFullYear()));
     }
 
-    setTeks('event-waktu', ev.gateOpenText ? 'Open Gate ' + ev.gateOpenText + ' s.d. Selesai' : '');
+    setTeks('event-waktu', ev.gateOpenText ? 'Open Gate ' + ev.gateOpenText : '');
     setTeks('event-tempat', ev.venue);
     setTeks('event-alamat', ev.address);
     setTeks('event-tema', ev.theme);
@@ -274,7 +274,7 @@
       var endBasic   = formatWIBBasic(ev.endISO)   || '20261219T220000';
       var calTitle   = (ev.name || 'Farewell Party HIMARIA 2026') + (siteName ? ' - ' + siteName : '');
       var calLoc     = [ev.venue, ev.address].filter(Boolean).join(', ');
-      var calDetails = 'Tema: ' + (ev.theme || 'Masquerade') + '\nOpen gate: ' + (ev.gateOpenText || '17.30 WIB');
+      var calDetails = 'Open gate: ' + (ev.gateOpenText || '17.30 WIB');
 
       btnCalGoogle.href =
         'https://calendar.google.com/calendar/render?action=TEMPLATE' +
