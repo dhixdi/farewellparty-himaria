@@ -23,7 +23,7 @@
   <!-- CSS -->
   <link rel="stylesheet" href="css/base.css">
   <link rel="stylesheet" href="css/collage.css?v=3">
-  <link rel="stylesheet" href="css/invitation.css?v=5">
+  <link rel="stylesheet" href="css/invitation.css?v=6">
 </head>
 <body>
 
@@ -375,23 +375,103 @@
   </section>
 
   <!-- 6. Dresscode -->
-  <section id="dresscode" class="section">
+  <section id="dresscode" class="section section-dresscode">
     <div class="section-bingkai reveal">
       <div class="bingkai-sudut" aria-hidden="true"></div>
-      <p class="section-eyebrow">Dresscode</p>
-      <h2>Busana &amp; Topeng</h2>
-      <p class="section-sub">Palet warna marun, hitam, emas, perak &amp; inspirasi busana (tahap T6).</p>
+      <p class="section-eyebrow t3-stagger" style="--jeda:40ms">Dresscode</p>
+
+      <svg class="ornamen-filigree t3-stagger" style="--jeda:90ms" viewBox="0 0 280 28" fill="none" aria-hidden="true">
+        <line x1="8" y1="14" x2="94" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+        <path d="M96 14c10-9 20-9 28 0-8 9-18 9-28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <polygon points="140,4 148,14 140,24 132,14" fill="#cfa957" opacity="0.8"/>
+        <circle cx="140" cy="14" r="10" stroke="#cfa957" stroke-width="0.8" opacity="0.45"/>
+        <path d="M184 14c-10-9-20-9-28 0 8 9 18 9 28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <line x1="186" y1="14" x2="272" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+      </svg>
+
+      <h2 class="t3-stagger" style="--jeda:140ms">Busana &amp; Topeng</h2>
+
+      <p class="dc-aturan t3-stagger" style="--jeda:200ms">
+        Busana formal bernuansa gelap dan topeng masquerade. <strong>Topeng wajib dipakai saat masuk.</strong>
+      </p>
+
+      <div class="dc-palet t3-stagger" style="--jeda:260ms" role="list" aria-label="Palet warna dresscode">
+        <div class="dc-swatch-item" role="listitem">
+          <span class="dc-swatch dc-swatch--marun" aria-hidden="true"></span>
+          <span class="dc-swatch-nama">Marun</span>
+        </div>
+        <div class="dc-swatch-item" role="listitem">
+          <span class="dc-swatch dc-swatch--hitam" aria-hidden="true"></span>
+          <span class="dc-swatch-nama">Hitam</span>
+        </div>
+        <div class="dc-swatch-item" role="listitem">
+          <span class="dc-swatch dc-swatch--emas" aria-hidden="true"></span>
+          <span class="dc-swatch-nama">Emas</span>
+        </div>
+        <div class="dc-swatch-item" role="listitem">
+          <span class="dc-swatch dc-swatch--perak" aria-hidden="true"></span>
+          <span class="dc-swatch-nama">Perak</span>
+        </div>
+      </div>
+
+      <div class="dc-galeri-wrap t3-stagger" style="--jeda:320ms">
+        <div class="dc-kelompok">
+          <h3 class="dc-kelompok-judul">Pria (Jas / Tuxedo)</h3>
+          <div id="dc-galeri-pria" class="dc-galeri-grid"></div>
+        </div>
+        <div class="dc-kelompok">
+          <h3 class="dc-kelompok-judul">Wanita (Gaun / Evening Dress)</h3>
+          <div id="dc-galeri-wanita" class="dc-galeri-grid"></div>
+        </div>
+        <div class="dc-kelompok">
+          <h3 class="dc-kelompok-judul">Topeng Masquerade</h3>
+          <div id="dc-galeri-topeng" class="dc-galeri-grid dc-galeri-grid--dua"></div>
+        </div>
+      </div>
     </div>
   </section>
 
   <!-- 7. Thanks -->
-  <section id="thanks" class="section">
+  <section id="thanks" class="section section-thanks">
     <div class="section-bingkai reveal">
       <div class="bingkai-sudut" aria-hidden="true"></div>
-      <p class="section-eyebrow">Thanks</p>
-      <h2>Sampai Jumpa di Malam Terakhir</h2>
-      <p class="section-sub">Ucapan terima kasih panitia &amp; narahubung (tahap T6).</p>
-      <footer class="footer">
+      <p class="section-eyebrow t3-stagger" style="--jeda:40ms">Thanks</p>
+
+      <svg class="ornamen-filigree t3-stagger" style="--jeda:90ms" viewBox="0 0 280 28" fill="none" aria-hidden="true">
+        <line x1="8" y1="14" x2="94" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+        <path d="M96 14c10-9 20-9 28 0-8 9-18 9-28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <polygon points="140,4 148,14 140,24 132,14" fill="#cfa957" opacity="0.8"/>
+        <circle cx="140" cy="14" r="10" stroke="#cfa957" stroke-width="0.8" opacity="0.45"/>
+        <path d="M184 14c-10-9-20-9-28 0 8 9 18 9 28 0z" stroke="#cfa957" stroke-width="1" fill="rgba(207,169,87,0.12)"/>
+        <line x1="186" y1="14" x2="272" y2="14" stroke="#cfa957" stroke-width="0.9" opacity="0.55"/>
+      </svg>
+
+      <h2 class="t3-stagger" style="--jeda:140ms">Terima Kasih</h2>
+
+      <div class="thanks-ucapan t3-stagger" style="--jeda:210ms">
+        <p>Terima kasih telah menjadi bagian dari satu tahun Kabinet Arkapranata. Setiap cerita, tawa, dan kerja keras bersama layak dikenang dengan hangat.</p>
+        <p>Jika ada pertanyaan seputar acara, konfirmasi, atau dresscode, silakan hubungi panitia di bawah ini.</p>
+      </div>
+
+      <div class="thanks-kontak t3-stagger" style="--jeda:290ms">
+        <p id="thanks-narahubung" class="thanks-narahubung"></p>
+        <a id="btn-thanks-wa" class="btn btn--kecil" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
+          </svg>
+          <span>Chat WhatsApp</span>
+        </a>
+        <a id="btn-thanks-ig" class="btn btn--outline btn--kecil" href="#" target="_blank" rel="noopener noreferrer">
+          <svg class="btn-ikon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="2" y="2" width="20" height="20" rx="5" ry="5"/>
+            <circle cx="12" cy="12" r="4"/>
+            <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/>
+          </svg>
+          <span id="thanks-ig-label">@himaria_ugm</span>
+        </a>
+      </div>
+
+      <footer class="footer t3-stagger" style="--jeda:360ms">
         <p>HIMARIA UGM &middot; Kabinet Arkapranata</p>
       </footer>
     </div>
@@ -495,13 +575,20 @@
   </div>
 </nav>
 
+<!-- Lightbox Dresscode (perbesar foto saat diklik) -->
+<div id="dc-lightbox" class="dc-lightbox" hidden role="dialog" aria-modal="true" aria-label="Pratinjau foto dresscode">
+  <button id="dc-lightbox-tutup" class="dc-lightbox-tutup" type="button" aria-label="Tutup pratinjau">&times;</button>
+  <img id="dc-lightbox-img" class="dc-lightbox-img" src="" alt="">
+  <p id="dc-lightbox-cap" class="dc-lightbox-cap"></p>
+</div>
+
 <!-- Scripts -->
 <script src="js/config.js"></script>
 <script src="js/api.js"></script>
 <script src="js/music.js?v=1"></script>
 <script src="js/countdown.js?v=1"></script>
 <script src="js/collage.js?v=4"></script>
-<script src="js/invitation.js?v=5"></script>
+<script src="js/invitation.js?v=6"></script>
 
 </body>
 </html>

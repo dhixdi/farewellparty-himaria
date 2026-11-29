@@ -29,8 +29,10 @@
   var sections       = [];
   var sudahInitMenu      = false;
   var sudahMuatAcaraPeta = false;
+  var sudahMuatDressThanks = false;
   var sedangMembuka      = false;
   var tabSaatIni         = '';
+  var lightboxFokusLalu  = null;
 
   function isReducedMotion() {
     return window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -308,10 +310,190 @@
     }
   }
 
+  /* ── Helper SVG topeng aman (DOM API, tanpa innerHTML) ───── */
+  function buatSvgTopengEl() {
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 300 160');
+    svg.setAttribute('fill', 'none');
+    svg.setAttribute('stroke', '#cfa957');
+    svg.setAttribute('stroke-width', '2.5');
+    svg.setAttribute('aria-hidden', 'true');
+
+    var p1 = document.createElementNS(ns, 'path');
+    p1.setAttribute('d', 'M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z');
+    p1.setAttribute('fill', '#5a1426');
+
+    var e1 = document.createElementNS(ns, 'ellipse');
+    e1.setAttribute('cx', '95'); e1.setAttribute('cy', '82');
+    e1.setAttribute('rx', '30'); e1.setAttribute('ry', '17');
+    e1.setAttribute('fill', '#0e0508');
+
+    var e2 = document.createElementNS(ns, 'ellipse');
+    e2.setAttribute('cx', '205'); e2.setAttribute('cy', '82');
+    e2.setAttribute('rx', '30'); e2.setAttribute('ry', '17');
+    e2.setAttribute('fill', '#0e0508');
+
+    svg.appendChild(p1);
+    svg.appendChild(e1);
+    svg.appendChild(e2);
+    return svg;
+  }
+
+  function buatPlaceholderDresscode(label) {
+    var div = document.createElement('div');
+    div.className = 'dc-placeholder';
+    div.appendChild(buatSvgTopengEl());
+    var span = document.createElement('span');
+    span.textContent = label;
+    div.appendChild(span);
+    return div;
+  }
+
+  /* ── Lightbox sederhana dresscode ───────────────────────── */
+  function tutupLightbox() {
+    var lb = document.getElementById('dc-lightbox');
+    var lbImg = document.getElementById('dc-lightbox-img');
+    if (!lb || lb.hidden) return;
+    lb.hidden = true;
+    if (lbImg) lbImg.removeAttribute('src');
+    if (lightboxFokusLalu && typeof lightboxFokusLalu.focus === 'function') {
+      lightboxFokusLalu.focus();
+      lightboxFokusLalu = null;
+    }
+  }
+
+  function bukaLightbox(src, alt, label) {
+    var lb = document.getElementById('dc-lightbox');
+    var lbImg = document.getElementById('dc-lightbox-img');
+    var lbCap = document.getElementById('dc-lightbox-cap');
+    var btnTutup = document.getElementById('dc-lightbox-tutup');
+    if (!lb || !lbImg) return;
+
+    lightboxFokusLalu = document.activeElement;
+    lbImg.src = src;
+    lbImg.alt = alt || label || 'Foto dresscode';
+    if (lbCap) lbCap.textContent = label || '';
+    lb.hidden = false;
+    if (btnTutup) btnTutup.focus();
+  }
+
+  function inisialisasiLightbox() {
+    var lb = document.getElementById('dc-lightbox');
+    var btnTutup = document.getElementById('dc-lightbox-tutup');
+    if (!lb) return;
+
+    if (btnTutup) btnTutup.addEventListener('click', tutupLightbox);
+    lb.addEventListener('click', function (e) {
+      if (e.target === lb) tutupLightbox();
+    });
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape' && !lb.hidden) tutupLightbox();
+    });
+  }
+
+  function isiGaleriDresscode(containerId, labelPrefix, files) {
+    var wrap = document.getElementById(containerId);
+    if (!wrap || !Array.isArray(files)) return;
+    wrap.textContent = '';
+
+    files.forEach(function (namaFile, idx) {
+      var nomor = (idx + 1 < 10 ? '0' : '') + (idx + 1);
+      var label = labelPrefix + ' ' + nomor;
+
+      var kartu = document.createElement('div');
+      kartu.className = 'dc-kartu';
+
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'dc-zoom-btn';
+      btn.setAttribute('aria-label', 'Perbesar foto ' + label);
+
+      var img = document.createElement('img');
+      img.alt = 'Referensi busana ' + label;
+      img.loading = 'lazy';
+      img.decoding = 'async';
+
+      img.addEventListener('load', function () {
+        if (img.naturalWidth > 0) {
+          kartu.classList.add('foto-muat');
+        }
+      });
+
+      img.addEventListener('error', function () {
+        kartu.classList.remove('foto-muat');
+        kartu.textContent = '';
+        kartu.appendChild(buatPlaceholderDresscode(label));
+      });
+
+      img.src = 'img/dresscode/' + namaFile;
+
+      btn.addEventListener('click', function () {
+        if (kartu.classList.contains('foto-muat')) {
+          bukaLightbox(img.src, img.alt, label);
+        }
+      });
+
+      btn.appendChild(img);
+      kartu.appendChild(btn);
+      wrap.appendChild(kartu);
+    });
+  }
+
+  /* ── Isi section Dresscode & Thanks dari CONFIG (T6) ────── */
+  function muatKontenDresscodeThanks() {
+    if (sudahMuatDressThanks) return;
+    var cfg = window.CONFIG;
+    if (!cfg) return;
+    sudahMuatDressThanks = true;
+
+    inisialisasiLightbox();
+
+    if (cfg.DRESSCODE) {
+      isiGaleriDresscode('dc-galeri-pria', 'Pria', cfg.DRESSCODE.pria);
+      isiGaleriDresscode('dc-galeri-wanita', 'Wanita', cfg.DRESSCODE.wanita);
+      isiGaleriDresscode('dc-galeri-topeng', 'Topeng', cfg.DRESSCODE.topeng);
+    }
+
+    var ct = cfg.CONTACT || {};
+    var elNama = document.getElementById('thanks-narahubung');
+    if (elNama) {
+      elNama.textContent = ct.name ? 'Narahubung: ' + ct.name : '';
+      elNama.hidden = !ct.name;
+    }
+
+    var btnWa = document.getElementById('btn-thanks-wa');
+    if (btnWa) {
+      var waNum = String(ct.wa || '').replace(/[^\d]/g, '');
+      if (waNum.charAt(0) === '0') waNum = '62' + waNum.slice(1);
+      if (waNum) {
+        var pesanWa = 'Halo Panitia ' + ((cfg.EVENT && cfg.EVENT.name) || 'Farewell HIMARIA') + ', saya ingin bertanya.';
+        btnWa.href = 'https://wa.me/' + waNum + '?text=' + encodeURIComponent(pesanWa);
+        btnWa.hidden = false;
+      } else {
+        btnWa.hidden = true;
+      }
+    }
+
+    var btnIg = document.getElementById('btn-thanks-ig');
+    var lblIg = document.getElementById('thanks-ig-label');
+    if (btnIg) {
+      var igHandle = String(ct.instagram || '').replace(/^@+/, '').trim();
+      if (igHandle) {
+        btnIg.href = 'https://www.instagram.com/' + encodeURIComponent(igHandle) + '/';
+        if (lblIg) lblIg.textContent = '@' + igHandle;
+        btnIg.hidden = false;
+      } else {
+        btnIg.hidden = true;
+      }
+    }
+  }
+
   /* ── Tampilkan shell undangan ────────────────────────────── */
   function tampilkanShell(pakaiHash) {
     muatKontenPembuka();
     muatKontenAcaraPeta();
+    muatKontenDresscodeThanks();
     if (window.Countdown) Countdown.mulai();
     if (preloader) preloader.hidden = true;
     if (kolaseWrapper) kolaseWrapper.hidden = true;
