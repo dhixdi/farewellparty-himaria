@@ -380,6 +380,19 @@ html, body {
   transform: scale(1);
 }
 
+@keyframes segel-pulse {
+  from { filter: drop-shadow(0 0 8px rgba(207,169,87,0.3)); }
+  to   { filter: drop-shadow(0 0 24px rgba(207,169,87,0.9)); }
+}
+
+#btn-buka-undangan.tampil .segel-lilin {
+  animation: segel-pulse 2s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #btn-buka-undangan.tampil .segel-lilin { animation: none; }
+}
+
 .segel-lilin {
   width: clamp(84px, 22vw, 104px);
   height: auto;

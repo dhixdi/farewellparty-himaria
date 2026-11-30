@@ -15,7 +15,7 @@
   const LERP_FAKTOR     = 0.10;
   const BLUR_MAKS       = 7;    // px
   const P_KARTU_HILANG  = 0.12;
-  const P_BUKA_TAMPIL   = 0.97;
+  const P_BUKA_TAMPIL   = 0.78;
   const JARAK_CAP_FOKUS = 120;  // px dari bidang fokus untuk menampilkan caption
 
   /* ── Hiasan (topeng SVG statis) ─────────────────────────── */
@@ -229,7 +229,8 @@
         opac = Math.max(0, 1 - (effectiveZ - fadeStart) / (maxZ - fadeStart));
       } else if (effectiveZ < 0) {
         if (item.isBersegel) {
-          opac = effectiveZ < -420 ? 0.12 : Math.min(1, 0.12 + 0.88 * (1 + effectiveZ / 420));
+          var beamT = Math.max(0, Math.min(1, 1 + effectiveZ / 520));
+          opac = 0.08 + 0.92 * Math.sqrt(beamT);
         } else {
           opac = Math.min(1, Math.max(0.15, 1 - jarak / TOTAL_KEDALAMAN));
         }
