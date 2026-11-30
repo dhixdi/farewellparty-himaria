@@ -51,8 +51,14 @@ html, body {
 /* ---------- Kolase — Wrapper (scrollable spacer) ---------- */
 .kolase-wrapper {
   position: relative;
-  height: 600vh;
+  height: 500vh;
   /* Latar ditangani oleh stage di bawah */
+}
+
+@media (max-width: 520px) {
+  .kolase-wrapper {
+    height: 440vh;
+  }
 }
 
 /* ---------- Stage (sticky viewport) ---------- */
@@ -102,6 +108,8 @@ html, body {
 .kolase-scene {
   position: absolute;
   inset: 0;
+  z-index: 5;
+  pointer-events: none;
   transform-style: preserve-3d;
 }
 
@@ -271,30 +279,45 @@ html, body {
 
 /* ---------- Undangan Bersegel ---------- */
 .item-bersegel {
-  width: min(88vw, 420px);
-  transform: translate(-50%, -50%);
+  width: min(94vw, 450px);
+  transform-style: flat;
+  transform: translate(-50%, -50%) scale(0.32);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1.2rem;
   text-align: center;
-  z-index: 5;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.item-bersegel.siap-diklik {
+  pointer-events: auto;
+}
+
+.item-bersegel.tampil-depan {
+  z-index: 30;
 }
 
 .bersegel-amplop {
   width: 100%;
   border: 1px solid var(--emas-sedang);
-  outline: 1px solid rgba(207, 169, 87, 0.12);
+  outline: 1px solid rgba(207, 169, 87, 0.14);
   outline-offset: -10px;
-  background: linear-gradient(160deg, rgba(90,20,38,0.92), rgba(14,5,8,0.96));
-  box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 36px rgba(207,169,87,0.14);
-  padding: clamp(2.5rem, 7vw, 3.75rem) clamp(1.75rem, 5vw, 2.5rem);
+  background: linear-gradient(160deg, rgba(90,20,38,0.94), rgba(14,5,8,0.97));
+  box-shadow: 0 20px 60px rgba(0,0,0,0.75), 0 0 36px rgba(207,169,87,0.16);
+  padding: clamp(2rem, 6vw, 2.85rem) clamp(1.15rem, 4.5vw, 2rem);
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 1.15rem;
+  gap: 1rem;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.item-bersegel.siap-diklik .bersegel-amplop {
+  cursor: pointer;
 }
 
 .bersegel-amplop::before {
@@ -304,6 +327,7 @@ html, body {
   height: 3px;
   background: linear-gradient(90deg, transparent, var(--emas), transparent);
   opacity: 0.75;
+  pointer-events: none;
 }
 
 .bersegel-amplop .bingkai-sudut::before,
@@ -342,9 +366,10 @@ html, body {
 }
 
 .bersegel-filigree {
-  width: min(65%, 185px);
+  width: min(72%, 210px);
   height: auto;
   opacity: 0.78;
+  pointer-events: none;
 }
 
 .bersegel-teks {
@@ -357,21 +382,24 @@ html, body {
   margin: 0;
 }
 
-/* Tombol "Buka Undangan" (segel lilin — stub) */
+/* Tombol "Buka Undangan" — selebar amplop agar mudah diketuk di HP */
 #btn-buka-undangan {
+  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 0.75rem;
+  gap: 1.05rem;
   cursor: pointer;
   border: none;
   background: none;
-  padding: 0.5rem;
-  margin: 0 auto;
+  padding: 0.35rem 0 0;
+  margin: 0;
   opacity: 0;
   pointer-events: none;
-  transform: scale(0.85);
-  transition: opacity 0.6s ease, transform 0.6s ease;
+  transform: scale(0.92);
+  transition: opacity 0.45s ease, transform 0.45s ease;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 #btn-buka-undangan.tampil {
@@ -381,37 +409,93 @@ html, body {
 }
 
 @keyframes segel-pulse {
-  from { filter: drop-shadow(0 0 8px rgba(207,169,87,0.3)); }
-  to   { filter: drop-shadow(0 0 24px rgba(207,169,87,0.9)); }
+  from { filter: drop-shadow(0 0 8px rgba(207,169,87,0.35)); }
+  to   { filter: drop-shadow(0 0 24px rgba(207,169,87,0.92)); }
+}
+
+@keyframes cta-kilau {
+  from { box-shadow: 0 6px 20px rgba(207,169,87,0.28), inset 0 1px 0 rgba(255,250,232,0.45); }
+  to   { box-shadow: 0 8px 30px rgba(207,169,87,0.58), inset 0 1px 0 rgba(255,250,232,0.65); }
 }
 
 #btn-buka-undangan.tampil .segel-lilin {
   animation: segel-pulse 2s ease-in-out infinite alternate;
 }
 
+#btn-buka-undangan.tampil .segel-label {
+  animation: cta-kilau 2s ease-in-out infinite alternate;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  #btn-buka-undangan.tampil .segel-lilin { animation: none; }
+  #btn-buka-undangan.tampil .segel-lilin,
+  #btn-buka-undangan.tampil .segel-label { animation: none; }
 }
 
 .segel-lilin {
-  width: clamp(84px, 22vw, 104px);
+  width: clamp(86px, 23vw, 108px);
   height: auto;
   filter: drop-shadow(0 0 10px rgba(207,169,87,0.45));
   transition: filter 0.3s ease, transform 0.3s ease;
+  pointer-events: none;
 }
 
 #btn-buka-undangan:hover .segel-lilin,
 #btn-buka-undangan:focus-visible .segel-lilin {
   filter: drop-shadow(0 0 18px rgba(207,169,87,0.75));
-  transform: scale(1.07);
+  transform: scale(1.06);
 }
 
 .segel-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.6rem;
+  width: 100%;
+  min-height: 54px;
+  padding: 0.9rem 1.4rem;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #e5c473 0%, #cfa957 55%, #b58a36 100%);
+  color: var(--hitam);
   font-family: var(--font-label);
-  font-size: clamp(0.85rem, 2.6vw, 1rem);
-  letter-spacing: 0.2em;
-  color: var(--emas);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+  letter-spacing: 0.16em;
   text-transform: uppercase;
+  border: 1px solid #f7e2a8;
+  box-shadow: 0 6px 22px rgba(207,169,87,0.34), inset 0 1px 0 rgba(255,250,232,0.5);
+  transition: transform 0.2s ease, filter 0.25s ease;
+}
+
+.segel-panah {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+  transition: transform 0.25s ease;
+}
+
+#btn-buka-undangan:hover .segel-label,
+#btn-buka-undangan:focus-visible .segel-label {
+  filter: brightness(1.07);
+}
+
+#btn-buka-undangan:hover .segel-panah,
+#btn-buka-undangan:focus-visible .segel-panah {
+  transform: translateX(3px);
+}
+
+#btn-buka-undangan:active .segel-label {
+  transform: scale(0.98);
+  filter: brightness(0.95);
+}
+
+.segel-ketuk {
+  font-family: var(--font-teks);
+  font-style: italic;
+  font-size: 0.88rem;
+  letter-spacing: 0.04em;
+  color: var(--teks);
+  opacity: 0.84;
+  pointer-events: none;
 }
 
 /* ---------- Tombol Lewati (tap target >= 44px & kontras AA) ---------- */
@@ -438,6 +522,13 @@ html, body {
   background: rgba(14, 5, 8, 0.72);
   border: 1px solid var(--emas-redup);
   border-radius: 999px;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+#btn-lewati.sembunyi {
+  opacity: 0;
+  pointer-events: none;
 }
 
 #btn-lewati:hover,
@@ -544,11 +635,31 @@ html, body {
   align-items: center;
   gap: 1rem;
   margin-top: 1rem;
-  padding: 2rem;
+  padding: 1.75rem 1.25rem;
   border: 1px solid var(--emas-sedang);
   background: linear-gradient(160deg, rgba(90,20,38,0.5), rgba(14,5,8,0.7));
   width: 100%;
   text-align: center;
+}
+
+.btn-buka-reduced {
+  width: 100%;
+  max-width: 380px;
+  min-height: 54px;
+  padding: 0.9rem 1.5rem;
+  border-radius: 4px;
+  background: linear-gradient(135deg, #e5c473 0%, #cfa957 55%, #b58a36 100%);
+  color: var(--hitam);
+  font-family: var(--font-label);
+  font-weight: 700;
+  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  border: 1px solid #f7e2a8;
+  box-shadow: 0 6px 22px rgba(207,169,87,0.34);
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
 }
 
 @media (prefers-reduced-motion: reduce) {

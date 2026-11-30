@@ -589,21 +589,44 @@
     }, DURASI_TOTAL);
   }
 
-  /* ── Event: klik Buka Undangan (3D & reduced-motion) ────── */
+  /* ── Event: klik Buka Undangan (tombol, seluruh amplop & reduced-motion) */
   if (btnBuka) {
     btnBuka.addEventListener('click', function (e) {
       e.preventDefault();
       e.stopPropagation();
+      if (!btnBuka.classList.contains('tampil')) return;
       animasiBukaUndangan();
-    }, { once: true });
+    });
+  }
+
+  if (itemBersegel) {
+    itemBersegel.addEventListener('click', function (e) {
+      if (!itemBersegel.classList.contains('siap-diklik')) return;
+      e.preventDefault();
+      animasiBukaUndangan();
+    });
   }
 
   if (btnBukaReduced) {
     btnBukaReduced.addEventListener('click', function (e) {
       e.preventDefault();
+      e.stopPropagation();
+      if (sedangMembuka) return;
+      sedangMembuka = true;
       if (window.Musik) Musik.mulai();
       tampilkanShell(false);
-    }, { once: true });
+    });
+  }
+
+  var reducedBersegel = document.querySelector('.reduced-bersegel');
+  if (reducedBersegel) {
+    reducedBersegel.addEventListener('click', function (e) {
+      if (sedangMembuka) return;
+      e.preventDefault();
+      sedangMembuka = true;
+      if (window.Musik) Musik.mulai();
+      tampilkanShell(false);
+    });
   }
 
   /* ── Ketuk gelembung petunjuk musik → langsung putar musik ─ */

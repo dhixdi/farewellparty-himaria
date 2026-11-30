@@ -19,10 +19,6 @@ html.mode-undangan {
    ========================================================== */
 
 /* Lipatan amplop pada kartu bersegel */
-.bersegel-amplop {
-  transform-style: preserve-3d;
-}
-
 .bersegel-lipatan {
   position: absolute;
   top: 0;
@@ -35,6 +31,7 @@ html.mode-undangan {
   border-top: 2px solid var(--emas);
   opacity: 0.85;
   transform-origin: top center;
+  transform: perspective(600px) rotateX(0deg);
   backface-visibility: hidden;
   transition: transform 0.65s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.55s ease;
 }
@@ -49,7 +46,7 @@ html.mode-undangan {
 
 /* Saat diklik: segel pecah dan lipatan amplop terbuka ke atas */
 .item-bersegel.sedang-buka .bersegel-lipatan {
-  transform: rotateX(165deg);
+  transform: perspective(600px) rotateX(165deg);
   opacity: 0.25;
 }
 
@@ -64,7 +61,8 @@ html.mode-undangan {
   animation: segel-pecah 0.65s ease-out forwards;
 }
 
-.segel-animasi .segel-label {
+.segel-animasi .segel-label,
+.segel-animasi .segel-ketuk {
   opacity: 0;
   transition: opacity 0.3s ease;
 }

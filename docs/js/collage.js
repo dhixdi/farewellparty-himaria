@@ -5,18 +5,20 @@
   'use strict';
 
   /* ── Konstanta ──────────────────────────────────────────── */
-  const DEPTH_MULT      = 1.8;  // rentang kedalaman foto -100..-700 => -180..-1260 px
-  const BERSEGEL_Z      = -1680;
-  const TOTAL_KEDALAMAN = Math.abs(BERSEGEL_Z); // 1680 px (selaras CSS perspective 800px)
-  const HIDE_BEYOND_Z   = 520;  // sembunyikan saat sudah melewati bidang fokus jauh ke depan
-  const FADE_OUT_START  = 140;  // mulai memudar setelah melewati bidang fokus
-  const P_CLEAR_AKHIR   = 0.80; // mulai bersihkan semua foto agar akhir bebas bayangan
-  const P_CLEAR_SELESAI = 0.90; // pada 90% progres, hanya undangan bersegel yang tampil
-  const LERP_FAKTOR     = 0.10;
-  const BLUR_MAKS       = 7;    // px
-  const P_KARTU_HILANG  = 0.12;
-  const P_BUKA_TAMPIL   = 0.78;
-  const JARAK_CAP_FOKUS = 120;  // px dari bidang fokus untuk menampilkan caption
+  const DEPTH_MULT       = 1.8;  // rentang kedalaman foto -100..-700 => -180..-1260 px
+  const BERSEGEL_Z       = -1680;
+  const TOTAL_KEDALAMAN  = Math.abs(BERSEGEL_Z); // 1680 px (selaras CSS perspective 800px)
+  const PERSPECTIVE_PX   = 800;  // selaras .kolase-stage { perspective: 800px }
+  const HIDE_BEYOND_Z    = 520;  // sembunyikan saat sudah melewati bidang fokus jauh ke depan
+  const FADE_OUT_START   = 140;  // mulai memudar setelah melewati bidang fokus
+  const P_CLEAR_AKHIR    = 0.76; // mulai bersihkan foto tepat setelah kolase-10 di pusat (0.75)
+  const P_CLEAR_SELESAI  = 0.83; // pada 83% progres, semua foto bersih total
+  const P_BERSEGEL_PENUH = 0.85; // amplop bersegel mencapai skala 100% di 85%, lalu terkunci penuh
+  const LERP_FAKTOR      = 0.12;
+  const BLUR_MAKS        = 7;    // px
+  const P_KARTU_HILANG   = 0.12;
+  const P_BUKA_TAMPIL    = 0.76; // tombol langsung aktif begitu kolase-10 melewati pusat
+  const JARAK_CAP_FOKUS  = 120;  // px dari bidang fokus untuk menampilkan caption
 
   /* ── Hiasan (topeng SVG statis) ─────────────────────────── */
   const HIASAN = [
@@ -158,10 +160,7 @@
       items.push({ el, zScene: h.z * DEPTH_MULT, xVw: h.x, yVh: h.y, rot: h.rot || 0, isHiasan: true });
     });
 
-    // Undangan bersegel (sudah ada di HTML)
-    if (bersegel) {
-      items.push({ el: bersegel, zScene: BERSEGEL_Z, xVw: 0, yVh: 0, rot: 0, isBersegel: true });
-    }
+    // Undangan bersegel dirender 2D di luar #kolase-scene oleh gerak() agar 100% responsif di HP
   }
 
   /* ============================================================
@@ -193,14 +192,14 @@
       ? 1
       : Math.max(0, 1 - (p - P_CLEAR_AKHIR) / (P_CLEAR_SELESAI - P_CLEAR_AKHIR));
 
-    // Update setiap item
+    // Update setiap item 3D (kartu judul, foto, hiasan)
     items.forEach(function (item) {
       // Kamera maju ke arah -Z (currentCamZ negatif => effectiveZ naik positif => ZOOM IN)
       const effectiveZ = item.zScene - currentCamZ;
       const maxZ = item.isLastCenter ? 380 : HIDE_BEYOND_Z;
 
       // Sembunyikan jika sudah melewati kamera atau kolase sudah selesai dibersihkan di akhir
-      if (effectiveZ > maxZ || (!item.isBersegel && p >= P_CLEAR_SELESAI)) {
+      if (effectiveZ > maxZ || p >= P_CLEAR_SELESAI) {
         item.el.style.opacity = '0';
         item.el.style.visibility = 'hidden';
         return;
@@ -228,18 +227,11 @@
       if (effectiveZ > fadeStart) {
         opac = Math.max(0, 1 - (effectiveZ - fadeStart) / (maxZ - fadeStart));
       } else if (effectiveZ < 0) {
-        if (item.isBersegel) {
-          var beamT = Math.max(0, Math.min(1, 1 + effectiveZ / 520));
-          opac = 0.08 + 0.92 * Math.sqrt(beamT);
-        } else {
-          opac = Math.min(1, Math.max(0.15, 1 - jarak / TOTAL_KEDALAMAN));
-        }
+        opac = Math.min(1, Math.max(0.15, 1 - jarak / TOTAL_KEDALAMAN));
       }
 
-      // Bersihkan seluruh foto & hiasan sebelum undangan bersegel tiba (bebas bayangan)
-      if (!item.isBersegel) {
-        opac *= endClear;
-      }
+      // Bersihkan seluruh foto & hiasan sebelum undangan bersegel tampil penuh
+      opac *= endClear;
 
       // Kartu judul: membesar dan memudar setelah P_KARTU_HILANG (12%)
       if (item.isKartu) {
@@ -268,11 +260,33 @@
       }
     });
 
-    // Tombol Buka Undangan
+    // Update Undangan Bersegel (2D flat scale agar 100% mudah diketuk di HP)
+    const siapBuka = p >= P_BUKA_TAMPIL;
+    if (bersegel) {
+      const tBersegel = Math.min(1, p / P_BERSEGEL_PENUH);
+      const zVirtual  = BERSEGEL_Z * (1 - tBersegel);
+      const scale     = PERSPECTIVE_PX / (PERSPECTIVE_PX - zVirtual);
+      const blurBsg   = p >= 0.72
+        ? 0
+        : Math.min(BLUR_MAKS, (Math.abs(zVirtual) / TOTAL_KEDALAMAN) * BLUR_MAKS * 1.5);
+      const beamT     = Math.max(0, Math.min(1, 1 + zVirtual / 560));
+      const opacBsg   = p >= P_BERSEGEL_PENUH ? 1 : (0.10 + 0.90 * Math.sqrt(beamT));
+
+      bersegel.style.visibility = '';
+      bersegel.style.transform  = 'translate(-50%, -50%) scale(' + scale.toFixed(4) + ')';
+      bersegel.style.filter     = blurBsg > 0.3 ? 'blur(' + blurBsg.toFixed(2) + 'px)' : '';
+      bersegel.style.opacity    = opacBsg.toFixed(3);
+      bersegel.classList.toggle('siap-diklik', siapBuka);
+      bersegel.classList.toggle('tampil-depan', p >= 0.80);
+    }
+
+    // Tombol Buka Undangan & Lewati
     if (btnBuka) {
-      const siapBuka = p >= P_BUKA_TAMPIL;
       btnBuka.classList.toggle('tampil', siapBuka);
       btnBuka.tabIndex = siapBuka ? 0 : -1;
+    }
+    if (btnLewati) {
+      btnLewati.classList.toggle('sembunyi', siapBuka);
     }
 
     // Hentikan loop saat sudah tepat di target
@@ -306,6 +320,13 @@
     }
   }, { passive: true });
 
+  window.addEventListener('resize', function () {
+    if (wrapper && wrapper.hidden) return;
+    const { p } = hitungScroll();
+    targetCamZ = -(p * TOTAL_KEDALAMAN);
+    mulaiRaf();
+  }, { passive: true });
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden || (wrapper && wrapper.hidden)) {
       if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
@@ -318,7 +339,8 @@
   if (btnLewati) {
     btnLewati.addEventListener('click', function () {
       const { maxScroll } = hitungScroll();
-      window.scrollTo({ top: maxScroll, behavior: 'smooth' });
+      const targetTop = Math.max(maxScroll, document.documentElement.scrollHeight - window.innerHeight);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
     });
   }
 

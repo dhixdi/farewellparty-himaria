@@ -68,8 +68,8 @@
 
     <!-- CSS -->
     <link rel="stylesheet" href="css/base.css" />
-    <link rel="stylesheet" href="css/collage.css?v=4" />
-    <link rel="stylesheet" href="css/invitation.css?v=7" />
+    <link rel="stylesheet" href="css/collage.css?v=5" />
+    <link rel="stylesheet" href="css/invitation.css?v=8" />
   </head>
   <body>
     <!-- Partikel Debu Emas Halus (canvas ringan, adaptif FPS & reduced-motion) -->
@@ -253,132 +253,148 @@
           </div>
 
           <!-- (b,c) Foto + Hiasan dibangun oleh collage.js -->
+        </div>
+        <!-- /kolase-scene -->
 
-          <!-- (d) Undangan Bersegel — z=-1680 -->
-          <div id="item-bersegel" class="kolase-item item-bersegel">
-            <div class="bersegel-amplop">
-              <div class="bingkai-sudut" aria-hidden="true"></div>
-              <div class="bersegel-lipatan" aria-hidden="true"></div>
+        <!-- (d) Undangan Bersegel — saudara 2D di luar scene 3D agar ketukan di HP 100% responsif -->
+        <div id="item-bersegel" class="kolase-item item-bersegel">
+          <div class="bersegel-amplop">
+            <div class="bingkai-sudut" aria-hidden="true"></div>
+            <div class="bersegel-lipatan" aria-hidden="true"></div>
+            <svg
+              class="bersegel-filigree"
+              viewBox="0 0 200 16"
+              fill="none"
+              aria-hidden="true"
+            >
+              <line
+                x1="0"
+                y1="8"
+                x2="78"
+                y2="8"
+                stroke="#cfa957"
+                stroke-width="0.8"
+                opacity="0.55"
+              />
+              <circle
+                cx="90"
+                cy="8"
+                r="2.2"
+                stroke="#cfa957"
+                stroke-width="0.8"
+                opacity="0.75"
+              />
+              <polygon
+                points="100,3 105,8 100,13 95,8"
+                fill="#cfa957"
+                opacity="0.85"
+              />
+              <circle
+                cx="110"
+                cy="8"
+                r="2.2"
+                stroke="#cfa957"
+                stroke-width="0.8"
+                opacity="0.75"
+              />
+              <line
+                x1="122"
+                y1="8"
+                x2="200"
+                y2="8"
+                stroke="#cfa957"
+                stroke-width="0.8"
+                opacity="0.55"
+              />
+            </svg>
+            <button
+              id="btn-buka-undangan"
+              type="button"
+              tabindex="-1"
+              aria-label="Buka undangan"
+            >
               <svg
-                class="bersegel-filigree"
-                viewBox="0 0 200 16"
+                class="segel-lilin"
+                viewBox="0 0 80 80"
                 fill="none"
                 aria-hidden="true"
               >
-                <line
-                  x1="0"
-                  y1="8"
-                  x2="78"
-                  y2="8"
+                <circle
+                  cx="40"
+                  cy="40"
+                  r="34"
+                  fill="#5a1426"
                   stroke="#cfa957"
-                  stroke-width="0.8"
-                  opacity="0.55"
+                  stroke-width="1.5"
                 />
                 <circle
-                  cx="90"
-                  cy="8"
-                  r="2.2"
-                  stroke="#cfa957"
-                  stroke-width="0.8"
-                  opacity="0.75"
+                  cx="40"
+                  cy="40"
+                  r="27"
+                  fill="#3b0b17"
+                  stroke="rgba(207,169,87,0.4)"
+                  stroke-width="1"
                 />
-                <polygon
-                  points="100,3 105,8 100,13 95,8"
-                  fill="#cfa957"
-                  opacity="0.85"
-                />
-                <circle
-                  cx="110"
-                  cy="8"
-                  r="2.2"
+                <g
+                  transform="translate(16, 26) scale(0.16)"
                   stroke="#cfa957"
-                  stroke-width="0.8"
-                  opacity="0.75"
+                  stroke-width="8"
+                >
+                  <path
+                    d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z"
+                    fill="#5a1426"
+                  />
+                  <ellipse cx="95" cy="82" rx="28" ry="16" fill="#0e0508" />
+                  <ellipse cx="205" cy="82" rx="28" ry="16" fill="#0e0508" />
+                </g>
+                <line
+                  x1="40"
+                  y1="4"
+                  x2="40"
+                  y2="10"
+                  stroke="#cfa957"
+                  stroke-width="1.5"
+                  opacity="0.6"
                 />
                 <line
-                  x1="122"
-                  y1="8"
-                  x2="200"
-                  y2="8"
+                  x1="60"
+                  y1="10"
+                  x2="56"
+                  y2="14"
                   stroke="#cfa957"
-                  stroke-width="0.8"
-                  opacity="0.55"
+                  stroke-width="1.5"
+                  opacity="0.4"
+                />
+                <line
+                  x1="20"
+                  y1="10"
+                  x2="24"
+                  y2="14"
+                  stroke="#cfa957"
+                  stroke-width="1.5"
+                  opacity="0.4"
                 />
               </svg>
-              <button
-                id="btn-buka-undangan"
-                type="button"
-                tabindex="-1"
-                aria-label="Buka undangan"
-              >
+              <span class="segel-label">
+                <span>Buka Undangan</span>
                 <svg
-                  class="segel-lilin"
-                  viewBox="0 0 80 80"
+                  class="segel-panah"
+                  viewBox="0 0 24 24"
                   fill="none"
+                  stroke="currentColor"
+                  stroke-width="2.2"
+                  stroke-linecap="round"
+                  stroke-linejoin="round"
                   aria-hidden="true"
                 >
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="34"
-                    fill="#5a1426"
-                    stroke="#cfa957"
-                    stroke-width="1.5"
-                  />
-                  <circle
-                    cx="40"
-                    cy="40"
-                    r="27"
-                    fill="#3b0b17"
-                    stroke="rgba(207,169,87,0.4)"
-                    stroke-width="1"
-                  />
-                  <g
-                    transform="translate(16, 26) scale(0.16)"
-                    stroke="#cfa957"
-                    stroke-width="8"
-                  >
-                    <path
-                      d="M20 70c30-30 70-35 105-18 8 4 42 4 50 0 35-17 75-12 105 18-6 40-40 70-80 62-18-4-30-16-35-30-5 14-17 26-35 30-40 8-74-22-80-62z"
-                      fill="#5a1426"
-                    />
-                    <ellipse cx="95" cy="82" rx="28" ry="16" fill="#0e0508" />
-                    <ellipse cx="205" cy="82" rx="28" ry="16" fill="#0e0508" />
-                  </g>
-                  <line
-                    x1="40"
-                    y1="4"
-                    x2="40"
-                    y2="10"
-                    stroke="#cfa957"
-                    stroke-width="1.5"
-                    opacity="0.6"
-                  />
-                  <line
-                    x1="60"
-                    y1="10"
-                    x2="56"
-                    y2="14"
-                    stroke="#cfa957"
-                    stroke-width="1.5"
-                    opacity="0.4"
-                  />
-                  <line
-                    x1="20"
-                    y1="10"
-                    x2="24"
-                    y2="14"
-                    stroke="#cfa957"
-                    stroke-width="1.5"
-                    opacity="0.4"
-                  />
+                  <path d="M5 12h14" />
+                  <path d="M13 6l6 6-6 6" />
                 </svg>
-                <span class="segel-label">Buka Undangan</span>
-              </button>
-            </div>
+              </span>
+              <span class="segel-ketuk" aria-hidden="true">Ketuk untuk membuka</span>
+            </button>
           </div>
         </div>
-        <!-- /kolase-scene -->
 
         <!-- Petunjuk scroll -->
         <div id="petunjuk-scroll" class="petunjuk-scroll" aria-hidden="true">
@@ -435,16 +451,8 @@
       <div class="reduced-bersegel">
         <button
           id="btn-buka-undangan-reduced"
+          class="btn-buka-reduced"
           type="button"
-          style="
-            margin-top: 0.5rem;
-            padding: 0.8rem 2rem;
-            background: var(--emas);
-            color: var(--hitam);
-            font: 600 1rem var(--font-teks);
-            border: none;
-            cursor: pointer;
-          "
         >
           Buka Undangan
         </button>
@@ -1581,8 +1589,8 @@
     <script src="js/api.js" defer></script>
     <script src="js/music.js?v=2" defer></script>
     <script src="js/countdown.js?v=2" defer></script>
-    <script src="js/collage.js?v=6" defer></script>
-    <script src="js/invitation.js?v=7" defer></script>
+    <script src="js/collage.js?v=7" defer></script>
+    <script src="js/invitation.js?v=8" defer></script>
     <script src="js/effects.js?v=1" defer></script>
   </body>
 </html>
