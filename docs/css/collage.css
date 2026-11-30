@@ -382,18 +382,18 @@ html, body {
   margin: 0;
 }
 
-/* Tombol "Buka Undangan" — selebar amplop agar mudah diketuk di HP */
+/* Tombol "Buka Undangan" — transparan, hanya untuk aksesibilitas keyboard.
+   Klik visual ditangani oleh .item-bersegel.siap-diklik (seluruh amplop) */
 #btn-buka-undangan {
-  width: 100%;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 1.05rem;
+  gap: 0;
   cursor: pointer;
   border: none;
   background: none;
-  padding: 0.35rem 0 0;
-  margin: 0;
+  padding: 0.5rem;
+  margin: 0 auto;
   opacity: 0;
   pointer-events: none;
   transform: scale(0.92);
@@ -413,22 +413,12 @@ html, body {
   to   { filter: drop-shadow(0 0 24px rgba(207,169,87,0.92)); }
 }
 
-@keyframes cta-kilau {
-  from { box-shadow: 0 6px 20px rgba(207,169,87,0.28), inset 0 1px 0 rgba(255,250,232,0.45); }
-  to   { box-shadow: 0 8px 30px rgba(207,169,87,0.58), inset 0 1px 0 rgba(255,250,232,0.65); }
-}
-
 #btn-buka-undangan.tampil .segel-lilin {
   animation: segel-pulse 2s ease-in-out infinite alternate;
 }
 
-#btn-buka-undangan.tampil .segel-label {
-  animation: cta-kilau 2s ease-in-out infinite alternate;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  #btn-buka-undangan.tampil .segel-lilin,
-  #btn-buka-undangan.tampil .segel-label { animation: none; }
+  #btn-buka-undangan.tampil .segel-lilin { animation: none; }
 }
 
 .segel-lilin {
@@ -442,61 +432,10 @@ html, body {
 #btn-buka-undangan:hover .segel-lilin,
 #btn-buka-undangan:focus-visible .segel-lilin {
   filter: drop-shadow(0 0 18px rgba(207,169,87,0.75));
-  transform: scale(1.06);
+  transform: scale(1.07);
 }
 
-.segel-label {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 0.6rem;
-  width: 100%;
-  min-height: 54px;
-  padding: 0.9rem 1.4rem;
-  border-radius: 4px;
-  background: linear-gradient(135deg, #e5c473 0%, #cfa957 55%, #b58a36 100%);
-  color: var(--hitam);
-  font-family: var(--font-label);
-  font-weight: 700;
-  font-size: clamp(0.95rem, 3.8vw, 1.08rem);
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  border: 1px solid #f7e2a8;
-  box-shadow: 0 6px 22px rgba(207,169,87,0.34), inset 0 1px 0 rgba(255,250,232,0.5);
-  transition: transform 0.2s ease, filter 0.25s ease;
-}
-
-.segel-panah {
-  width: 18px;
-  height: 18px;
-  flex-shrink: 0;
-  transition: transform 0.25s ease;
-}
-
-#btn-buka-undangan:hover .segel-label,
-#btn-buka-undangan:focus-visible .segel-label {
-  filter: brightness(1.07);
-}
-
-#btn-buka-undangan:hover .segel-panah,
-#btn-buka-undangan:focus-visible .segel-panah {
-  transform: translateX(3px);
-}
-
-#btn-buka-undangan:active .segel-label {
-  transform: scale(0.98);
-  filter: brightness(0.95);
-}
-
-.segel-ketuk {
-  font-family: var(--font-teks);
-  font-style: italic;
-  font-size: 0.88rem;
-  letter-spacing: 0.04em;
-  color: var(--teks);
-  opacity: 0.84;
-  pointer-events: none;
-}
+/* .segel-label & .segel-ketuk tidak dipakai lagi — dihapus */
 
 /* ---------- Tombol Lewati (tap target >= 44px & kontras AA) ---------- */
 #btn-lewati {
